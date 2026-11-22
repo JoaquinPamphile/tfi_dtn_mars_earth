@@ -1,7 +1,7 @@
 from collections.abc import Callable
-from copy import deepcopy
 from enum import StrEnum
 from typing import Any
+from core.domain.payload_copy import copy_payload
 
 from core.simulation.clock import SimulationClock
 from core.simulation.scheduler import EventScheduler, ScheduledAction
@@ -412,7 +412,7 @@ class SimulationEngine:
         entity_id: str | None,
         simulation_time: float,
     ) -> SimulationTraceEntry:
-        details = deepcopy(payload) if payload is not None else {}
+        details = copy_payload(payload) if payload is not None else {}
         entry = SimulationTraceEntry(
             simulation_time=simulation_time,
             sequence_index=len(self._trace_sink),

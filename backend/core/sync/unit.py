@@ -1,10 +1,10 @@
-from copy import deepcopy
 from typing import Any, Self
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from core.contact import LogicalNode
+from core.domain.payload_copy import copy_payload
 
 
 class SyncUnit(BaseModel):
@@ -59,7 +59,7 @@ class SyncUnit(BaseModel):
     @field_validator("payload")
     @classmethod
     def copy_payload(cls, value: dict[str, Any]) -> dict[str, Any]:
-        return deepcopy(value)
+        return copy_payload(value)
 
     @model_validator(mode="after")
     def endpoints_must_differ(self) -> Self:

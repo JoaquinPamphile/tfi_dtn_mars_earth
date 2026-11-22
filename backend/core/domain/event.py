@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 import json
-from copy import deepcopy
 from typing import Any
 from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+from core.domain.payload_copy import copy_payload
 
 from core.domain.priority import TelemetryPriority
 
@@ -32,7 +32,7 @@ class TelemetryEvent(BaseModel):
     @field_validator("payload")
     @classmethod
     def copy_payload(cls, value: dict[str, Any]) -> dict[str, Any]:
-        return deepcopy(value)
+        return copy_payload(value)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -41,7 +41,7 @@ class TelemetryEvent(BaseModel):
             "sequence_number": self.sequence_number,
             "generated_at_sim": self.generated_at_sim,
             "event_type": self.event_type,
-            "payload": deepcopy(self.payload),
+            "payload": copy_payload(self.payload),
             "priority": self.priority.value,
             "schema_version": self.schema_version,
         }

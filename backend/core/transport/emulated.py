@@ -25,11 +25,11 @@ interrumpida.
 """
 
 from collections.abc import Callable
-from copy import deepcopy
 from dataclasses import dataclass, field
 
 from core.contact.contact import Contact, LogicalNode
 from core.contact.plan import ContactPlan
+from core.domain.payload_copy import copy_payload
 from core.failure.runtime import FailureRuntime, SilentForwardDeliveryDropRecord
 from core.failure.silent import FORWARD_HOP_RELAY_TO_EARTH
 from core.simulation.engine import SimulationEngine
@@ -95,6 +95,7 @@ class EmulatedTransport:
         self._plan = contact_plan
         self._links: dict[tuple[LogicalNode, LogicalNode], _LinkState] = {}
         self._in_flight: dict[str, SyncUnit] = {}
+        # Solo serializaciones pendientes. La propagación usa _in_flight.
         self._attempts: dict[str, TransmissionAttempt] = {}
         self._next_attempt_seq = 0
         self._delivery_handlers: list[DeliveryHandler] = []
@@ -336,7 +337,7 @@ class EmulatedTransport:
     def _on_transmission_completed(self, action: ScheduledAction) -> None:
         transmission_id = action.payload.get("transmission_id")
         attempt = (
-            self._attempts.get(str(transmission_id))
+            self._attempts.pop(str(transmission_id), None)
             if transmission_id is not None
             else None
         )
@@ -386,6 +387,7 @@ class EmulatedTransport:
         if attempt is None or not attempt.valid:
             return
         attempt.valid = False
+        self._attempts.pop(attempt.transmission_id, None)
         now = self._engine.now
         duration = attempt.scheduled_complete_time - attempt.start_time_sim
         elapsed = max(0.0, now - attempt.start_time_sim)
@@ -670,7 +672,7 @@ def _unit_payload(unit: SyncUnit) -> dict[str, object]:
         "event_ids": [str(event_id) for event_id in unit.event_ids],
         "created_at_sim": unit.created_at_sim,
         "submission_order": unit.submission_order,
-        "payload": deepcopy(unit.payload),
+        "payload": copy_payload(unit.payload),
     }
     attempt_id = unit.payload.get("attempt_id")
     if attempt_id is not None:

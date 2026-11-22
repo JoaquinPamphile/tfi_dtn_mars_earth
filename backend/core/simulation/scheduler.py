@@ -1,9 +1,9 @@
 from collections.abc import Callable
-from copy import deepcopy
 from dataclasses import dataclass
 from heapq import heapify, heappop, heappush
 from math import isfinite
 from typing import Any
+from core.domain.payload_copy import copy_payload
 
 @dataclass(slots=True)
 class ScheduledAction:
@@ -72,7 +72,7 @@ class EventScheduler:
             time=time,
             tie_breaker=self._next_tie_breaker,
             event_type=event_type,
-            payload=deepcopy(payload) if payload is not None else {},
+            payload=copy_payload(payload) if payload is not None else {},
             entity_id=entity_id,
         )
         self._next_tie_breaker += 1
