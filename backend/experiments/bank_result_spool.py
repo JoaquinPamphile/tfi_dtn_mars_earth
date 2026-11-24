@@ -13,15 +13,15 @@ from experiments.publication import canonical_json_encoder
 
 
 class BankResultSpool:
-    """Un fallo antes del enlace deshabilita publicación; limpiar es best effort.
+    """El banco indexado conserva sus fragmentos hasta confirmar el checkpoint.
 
-    Los fragmentos se limpian antes del enlace final. Un fallo de limpieza
-    posterior al enlace se informa aparte: el archivo ya existe y aún no
-    tiene integridad confirmada. Las interrupciones nunca se interceptan.
+    La publicación directa mantiene su limpieza previa al enlace y su cierre
+    habitual. Las interrupciones conservan el último estado que alcanzó el disco.
     """
 
-    def __init__(self, target: Path):
+    def __init__(self, target: Path, *, retain_until_checkpoint: bool = False):
         self.target = target
+        self.retain_until_checkpoint = retain_until_checkpoint
         self.directory: Path | None = None
         self.fragments: list[Path] = []
         self.assembled: Path | None = None
@@ -41,13 +41,22 @@ class BankResultSpool:
         if self.error is not None:
             return
         path = self.directory / f'{index:04d}.fragment'
-        self.fragments.append(path)  # También permite retirar un fragmento incompleto.
+        created = False
         try:
             with path.open('x', encoding='utf-8', newline='\n') as stream:
+                created = True
                 _write_fragment(stream, result)
         except (OSError, TypeError, ValueError) as exc:
             self.fail(f'fragmento {index}', exc)
-            self._clean_fragments()
+            if created:
+                try:
+                    path.unlink(missing_ok=True)
+                except OSError as cleanup:
+                    self.cleanup_error = f'fragmento incompleto {path}: {cleanup}'
+            if not self.retain_until_checkpoint:
+                self._clean_fragments()
+        else:
+            self.fragments.append(path)
 
     def _clean_fragments(self):
         errors = []
@@ -125,16 +134,17 @@ class BankResultSpool:
                 raise
             with stream:
                 compose(stream, metadata)
-            if not self._clean_fragments():
+            if not self.retain_until_checkpoint and not self._clean_fragments():
                 return
             stage = 'enlace exclusivo'
             os.link(self.assembled, self.target)
             self.published = True
-            try:
-                self.assembled.unlink()
-                self.assembled = None
-            except OSError as exc:
-                self.cleanup_error = f'limpieza tras publicación: {exc}'
+            if not self.retain_until_checkpoint:
+                try:
+                    self.assembled.unlink()
+                    self.assembled = None
+                except OSError as exc:
+                    self.cleanup_error = f'limpieza tras publicación: {exc}'
         except (OSError, TypeError, ValueError) as exc:
             self.fail(stage, exc)
 

@@ -140,12 +140,27 @@ def ejecutar_banco_indexado(
     for position, (family, resolved) in enumerate(bank.entries):
         entry = deepcopy(confirmed["entries"][position])
         aborted = False
+        storage_aborted = False
         try:
             processed = procesar_campana_resuelta(
                 resolved, str(directory / f"{family}.json"),
                 index_entry=entry, provenance=provenance,
             )
             records.append(processed)
+        except E2StorageError as exc:
+            if entry["execution_status"] == "pending":
+                entry.update(execution_status="failed", execution_error={
+                    "type": bank_index.E2_STORAGE_ERROR_TYPE, "message": str(exc),
+                })
+            print(f"E2 detenido por almacenamiento: {exc}", file=sys.stderr)
+            observed = [r["label"] for r in entry["runs"] if r["terminal"] is not None]
+            pending = [r["label"] for r in entry["runs"] if r["terminal"] is None]
+            print(f"Tratamientos E2 iniciados: {', '.join(observed) or 'ninguno'}", file=sys.stderr)
+            print(f"Tratamientos E2 no iniciados: {', '.join(pending) or 'ninguno'}", file=sys.stderr)
+            remaining = [name for name, _ in bank.entries[position + 1:]]
+            if remaining:
+                print(f"Familias no iniciadas: {', '.join(remaining)}", file=sys.stderr)
+            storage_aborted = True
         except Exception as exc:
             # KeyboardInterrupt/SystemExit no se interceptan: un cierre abrupto
             # deja el último checkpoint y cualquier archivo recién publicado.
@@ -164,6 +179,13 @@ def ejecutar_banco_indexado(
             print(f"No se pudo publicar el checkpoint: {exc}", file=sys.stderr)
             return 1
         confirmed = following
+        if storage_aborted:
+            return 1
+        if not aborted and processed.spool is not None:
+            spool = processed.spool
+            spool.close()
+            if spool.cleanup_error is not None:
+                print(spool.cleanup_error, file=sys.stderr)
         integrity_failed |= entry["publication_status"] == "unverified"
         if aborted:
             # Solo se cierra si este era el último desenlace; nunca se sigue
@@ -297,6 +319,11 @@ class ProcessedCampaign:
     all_runs_engine_completed: bool
     publication_status: str
     publication_error: str | None
+    spool: BankResultSpool | None = None
+
+
+class E2StorageError(Exception):
+    """La siguiente corrida E2 no tendría dónde conservar su resultado."""
 
 
 def crear_directorio_exclusivo(path: Path) -> Path:
@@ -386,8 +413,10 @@ def _ejecutar_e2_indexado(resuelta, output_path, index_entry, provenance):
     entries, blocks, failures, terminals = [], [], [], []
     validation_error = None
     engine_completed = True
-    spool = BankResultSpool(Path(output_path))
+    spool = BankResultSpool(Path(output_path), retain_until_checkpoint=True)
     try:
+        if spool.error is not None:
+            raise E2StorageError(spool.error)
         for run in campaign_execution._iter_campaign_runs(
             resuelta.campaign, campaign_execution.execute_scientific_run,
         ):
@@ -411,7 +440,12 @@ def _ejecutar_e2_indexado(resuelta, output_path, index_entry, provenance):
                         "el resultado de la corrida no coincide con su especificación: "
                         f"label={run.label}, campo={differences[0][0]}"
                     )
-            spool.append(run.index, run.result)
+            if spool.error is None:
+                spool.append(run.index, run.result)
+                if spool.error is not None:
+                    for target, observed in zip(index_entry['runs'], terminals):
+                        target['terminal'] = observed
+                    raise E2StorageError(f'{run.label}: {spool.error}')
             del run
         completed = sum(t['completed'] for t in terminals)
         status = 'COMPLETED' if completed == len(terminals) else 'COMPLETED_WITH_FAILURES'
@@ -434,32 +468,39 @@ def _ejecutar_e2_indexado(resuelta, output_path, index_entry, provenance):
                 raise ValueError(validation_error)
             metadata = bank_result_metadata(resuelta, manifest, provenance, E2_CONFIGURABLE_BANK_RESULT)
             _proyectar_manifiesto(index_entry, metadata)
-            spool.publish(metadata)
         except (OSError, TypeError, ValueError) as exc:
             spool.fail('construcción', exc)
+        else:
+            if spool.error is None:
+                spool.publish(metadata)
+                if not spool.published:
+                    index_entry.update(publication_status='failed', publication_error=spool.error)
+                    raise E2StorageError(spool.error)
         publication_error = None
         publication_status = PUBLICATION_PUBLISHED if spool.published else PUBLICATION_FAILED
         if not spool.published:
             publication_error = spool.error
             index_entry.update(publication_status='failed', publication_error=publication_error)
             print(publication_error, file=sys.stderr)
+            spool.close()
+            if spool.cleanup_error is not None:
+                print(spool.cleanup_error, file=sys.stderr)
         else:
             print(f'Resultado guardado: {output_path}', file=sys.stderr)
             index_entry.update(publication_status='published', publication_error=None)
             try:
-                if spool.cleanup_error is not None:
-                    raise OSError(spool.cleanup_error)
                 index_entry['artifact'] = bank_index.artifact_metadata(Path(output_path).parent, 'e2')
             except (OSError, ValueError) as exc:
                 index_entry.update(publication_status='unverified', integrity_error=f'{type(exc).__name__}: {exc}',
                     artifact=dict(relative_path=Path(output_path).name, size_bytes=None, sha256=None))
-                print(f'Resultado publicado sin hash confirmado: {exc}', file=sys.stderr)
+                raise E2StorageError(f'Resultado enlazado sin hash confirmado: {exc}') from exc
         return ProcessedCampaign(resuelta.campaign.campaign_id, identity, status, len(terminals), completed,
-            len(terminals)-completed, engine_completed, publication_status, publication_error)
-    finally:
-        spool.close()
+            len(terminals)-completed, engine_completed, publication_status, publication_error,
+            spool=spool if spool.published else None)
+    except E2StorageError:
         if spool.cleanup_error is not None:
             print(spool.cleanup_error, file=sys.stderr)
+        raise
 
 
 def todas_las_corridas_completaron(resultado: CampaignResult) -> bool:

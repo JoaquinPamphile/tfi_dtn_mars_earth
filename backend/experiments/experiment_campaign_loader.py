@@ -10,6 +10,7 @@ from experiments.contact_plan import ContactPlanDefinition
 from experiments.experiment_bank import (
     ExperimentBankDocument, ResolvedExperimentBank, resolve_experiment_bank,
 )
+from experiments.json_input import DuplicateJSONKeyError, reject_duplicate_keys
 
 
 def load_declared_configuration(
@@ -44,8 +45,8 @@ def resolve_declared_path(declaring_file: Path, reference: str) -> Path:
 
 def _json_object(text: str, path: Path) -> dict[str, Any]:
     try:
-        payload = json.loads(text)
-    except json.JSONDecodeError as error:
+        payload = json.loads(text, object_pairs_hook=reject_duplicate_keys)
+    except (json.JSONDecodeError, DuplicateJSONKeyError) as error:
         raise ValueError(f"no se pudo validar la configuración: {path}\n{error}") from error
     if not isinstance(payload, dict):
         raise ValueError(f"no se pudo validar la configuración: {path}\nel documento debe ser un objeto JSON")
@@ -64,6 +65,14 @@ def read_contact_plan(
     plan_file: Path, *, source: dict[str, str] | None = None,
 ) -> ContactPlanDefinition:
     text = read_utf8(plan_file, "el ContactPlan", source=source)
+    try:
+        # El chequeo solo inspecciona las claves. Pydantic sigue interpretando
+        # los valores y emitiendo sus propios errores de sintaxis y de esquema.
+        json.loads(text, object_pairs_hook=reject_duplicate_keys, parse_int=str, parse_float=str)
+    except DuplicateJSONKeyError as error:
+        raise ValueError(f"no se pudo validar el ContactPlan: {plan_file}\n{error}") from error
+    except (json.JSONDecodeError, RecursionError):
+        pass
     try:
         return ContactPlanDefinition.model_validate_json(text)
     except ValidationError as error:

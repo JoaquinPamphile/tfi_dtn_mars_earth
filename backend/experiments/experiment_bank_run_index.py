@@ -35,6 +35,7 @@ SCHEMA_VERSION = 1
 BLOCK_SIZE = 1024 * 1024
 MAX_INDEX_BYTES = 4 * 1024 * 1024
 EXPERIMENT_ORDER = ("e1", "e2", "e3", "e3_sensitivity")
+E2_STORAGE_ERROR_TYPE = "E2StorageError"
 _CHECKPOINT = re.compile(r"bank-index-([0-9]{4})\.json\Z")
 _ENGINE_STATUSES = {item.value for item in SimulationStatus}
 
@@ -159,10 +160,15 @@ class _Entry(_Model):
             if self.campaign_status != expected or self.publication_status == "pending":
                 raise ValueError("estado de campaña/publicación incompatible con retorno observado")
         else:
-            if self.campaign_status is not None or any(
-                r.terminal is not None or r.dataset_fingerprint is not None for r in self.runs
-            ):
-                raise ValueError("llamada sin retorno no tiene terminales ni fingerprints observados")
+            storage_abort = self.execution_error is not None and self.execution_error.type == E2_STORAGE_ERROR_TYPE
+            terminal_count = sum(r.terminal is not None for r in self.runs)
+            if self.campaign_status is not None or any(r.dataset_fingerprint is not None for r in self.runs):
+                raise ValueError("llamada sin retorno no tiene estado de campaña ni fingerprints observados")
+            if storage_abort:
+                if self.experiment_id != "e2" or any(r.terminal is None for r in self.runs[:terminal_count]):
+                    raise ValueError("una parada de almacenamiento E2 requiere un prefijo de terminales")
+            elif terminal_count:
+                raise ValueError("llamada sin retorno no tiene terminales observados")
             if (self.execution_error is not None) != (self.execution_status == "failed"):
                 raise ValueError("error de llamada incompatible")
             if self.publication_status != "pending":
@@ -233,6 +239,11 @@ class BankRunIndex(_Model):
             raise ValueError("secuencia inconsistente")
         if self.snapshot.kind == "final" and observed != len(self.entries):
             raise ValueError("final requiere desenlace de todas las entradas")
+        if self.snapshot.kind == "final" and any(
+            e.execution_error is not None and e.execution_error.type == E2_STORAGE_ERROR_TYPE
+            for e in self.entries
+        ):
+            raise ValueError("una parada de almacenamiento E2 solo admite checkpoint")
         return self
 
 
