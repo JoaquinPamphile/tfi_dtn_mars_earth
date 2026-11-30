@@ -1,11 +1,11 @@
 from decimal import Decimal
 from hashlib import sha256
 from pathlib import Path
+from shutil import copyfile
 from types import SimpleNamespace
 from xml.etree import ElementTree
 import csv
 import json
-import os
 
 from PIL import Image
 import pytest
@@ -42,14 +42,6 @@ def test_delivery_rejects_contradictions(field, value, diagnostic):
         figures.delivery(run, "prueba")
 
 
-def test_read_publication_header_keeps_decimal_precision_and_skips_body(tmp_path):
-    path = tmp_path / "e2.json"
-    path.write_bytes(b'{\n  "capacity": 4068620109.558123456,\n  "run_results": [\n' + b'\xff')
-    header, digest = figures.read_publication_header(path)
-    assert header == {"capacity": Decimal("4068620109.558123456")}
-    assert len(digest) == 64
-
-
 def test_missing_episode_milestones_remain_none():
     event = {
         "sequence_number": 5000, "source_id": "Mars", "recovery_policy": "SENDER_DRIVEN",
@@ -81,10 +73,7 @@ def test_checkpoint_aborts_only_affected_product(tmp_path, monkeypatch):
         figures.Product("independent", "Independiente", "e3", figures.SCENARIOS, independent, None, ("P",)),
     )
     monkeypatch.setattr(figures, "PRODUCTS", products)
-    campaigns = {scenario: SimpleNamespace(family=lambda _: {}, provenance={
-        "software": {}, "frozen_source_inventory_sha256": "sample", "python": "3.12", "packages": [],
-        "docker_image_id": "sample",
-    }) for scenario in figures.SCENARIOS}
+    campaigns = {scenario: SimpleNamespace(family=lambda _: {}, provenance={}) for scenario in figures.SCENARIOS}
     assert figures.generate(campaigns, tmp_path) == 1
     manifest = json.loads((tmp_path / "figures_manifest.json").read_bytes())
     assert manifest["aborted"][0]["name"] == "conflict"
@@ -93,17 +82,47 @@ def test_checkpoint_aborts_only_affected_product(tmp_path, monkeypatch):
     assert sorted((tmp_path / "data").iterdir()) == [tmp_path / "data/independent.csv"]
 
 
-@pytest.mark.skipif(not os.environ.get("TFI_FIGURE_OUTPUT"), reason="requiere la salida de la campaña integral")
-def test_exported_figures_and_support_data():
-    output = Path(os.environ["TFI_FIGURE_OUTPUT"])
+def test_exported_figures_from_minimal_canonical_evidence(tmp_path, monkeypatch):
+    repo = Path(__file__).resolve().parents[1]
+    integral = repo / "workspace/runs/alessi-orbit-a-integral-20261122"
+    if not (integral / "orbit-a/publicacion/bank-index.json").is_file():
+        pytest.skip("requiere el índice y las proyecciones locales del cierre ORBIT-A")
+
+    evidence = tmp_path / "evidence"
+    orbit = tmp_path / "integral/orbit-a"
+    for family, identity in figures.RC1_CAMPAIGNS.items():
+        for relative in (f"official/{family}/{identity}.json", f"manifests/{identity}.json"):
+            target = evidence / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            copyfile(repo / "evidence" / relative, target)
+    for relative in ("orbit-a/publicacion/bank-index.json", "orbit-a/science-e1.json",
+                     "orbit-a/science-e2.json", "orbit-a/science-e3.json", "inputs/orbit-a/contact-plan.json"):
+        target = orbit.parent / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        copyfile(integral / relative, target)
+
+    output = tmp_path / "figures"
+    monkeypatch.setattr("sys.argv", ["generate_tfi_figures.py", "--alessi", str(evidence),
+                                     "--orbit-a", str(orbit), "--output", str(output)])
+    assert figures.main() == 0
     manifest = json.loads((output / "figures_manifest.json").read_bytes())
     assert manifest["aborted"] == []
     assert manifest["png_dpi"] == 300
-    counts = [2, 8, 24, 24, 4, 4, 6]
-    for product, expected, count in zip(manifest["products"], figures.PRODUCTS, counts, strict=True):
-        assert product["name"] == expected.name
-        extensions = {Path(record["path"]).suffix for record in product["files"]}
-        assert extensions == ({".csv"} if expected.plot is None else {".csv", ".svg", ".png"})
+    assert manifest["evidence"]["Alessi"]["release"] == "v1.0.0-rc1"
+    assert manifest["evidence"]["ORBIT-A"]["scenario_id"] == "orbit-a-scientific"
+    expected = {
+        "fig_6_2_e1_generation_contacts": ("e1", ["6.1", "A.1"], 2),
+        "fig_6_1_e2_persistence_confirmation": ("e2", ["6.2"], 24),
+        "fig_e3_recovery_timeline": ("e3", ["6.3"], 4),
+    }
+    assert {product["name"] for product in manifest["products"]} == set(expected)
+    for product in manifest["products"]:
+        family, labels, count = expected[product["name"]]
+        assert product["figure_labels"] == labels
+        alessi, orbit_a = product["campaigns"]
+        assert alessi["campaign_identity"] == figures.RC1_CAMPAIGNS[family]
+        assert orbit_a["campaign_identity"] == figures.ORBIT_CAMPAIGNS[family]
+        assert {Path(record["path"]).suffix for record in product["files"]} == {".csv", ".svg", ".png"}
         for record in product["files"]:
             path = output / record["path"]
             assert sha256(path.read_bytes()).hexdigest() == record["sha256"]
@@ -115,6 +134,8 @@ def test_exported_figures_and_support_data():
             elif path.suffix == ".svg":
                 assert ElementTree.parse(path).getroot().tag == "{http://www.w3.org/2000/svg}svg"
             else:
+                reference = repo / "workspace/report_figures" / record["path"]
+                assert path.read_bytes() == reference.read_bytes()
                 with path.open(encoding="utf-8", newline="") as stream:
                     rows = list(csv.DictReader(stream))
                 assert len(rows) == count

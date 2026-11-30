@@ -1,4 +1,4 @@
-"""Regenera las figuras de la memoria a partir del cierre integral publicado."""
+"""Regenera las figuras de la memoria desde Alessi RC1 y ORBIT-A final."""
 
 import argparse
 import csv
@@ -13,6 +13,8 @@ from tempfile import TemporaryDirectory
 from experiments.experiment_bank_run_index import validate_bank_run_index
 from experiments.experiment_campaign_loader import read_contact_plan
 from experiments.json_input import reject_duplicate_keys
+from experiments.offered_load import reference_mars_to_relay_capacity
+from experiments.scenario import Scenario
 from experiments.workload import Workload
 
 import matplotlib
@@ -25,14 +27,26 @@ from matplotlib.ticker import FuncFormatter, PercentFormatter
 
 SCENARIOS = ("Alessi", "ORBIT-A")
 LEVELS = (25, 50, 75, 90, 100, 120)
-STRATEGIES = ("Individual", "Batch10", "Batch25", "Batch50")
 POLICIES = ("sender-driven", "receiver-driven")
-SEQUENCES = (1, 5000, 9998)
-FAMILY_COUNTS = {"e1": 4, "e2": 12, "e3": 4, "e3_sensitivity": 6}
+FAMILY_COUNTS = {"e1": 4, "e2": 12, "e3": 4}
 RC1 = "86597493672d2ebd445993999e1940b5471222b2"
+RC1_SCENARIO = "research-alessi-baseline"
+RC1_CAMPAIGNS = {
+    "e1": "efe47dd9-61f4-50d5-a2ba-11144c800493",
+    "e2": "d66bf23b-6392-5e01-b9c5-c0531c098d9d",
+    "e3": "b0228a7c-cd9a-515a-b799-96aaed75841a",
+}
+ORBIT_SCENARIO = "orbit-a-scientific"
+ORBIT_PLAN = "cpd-orbit-a-fcp-rx-e847f046"
+ORBIT_CAMPAIGNS = {
+    "e1": "4e8a1c74-a5f3-5bcf-829c-7f702bf53fbd",
+    "e2": "c2ebf4fd-4ca8-521b-9116-3eb77d472aeb",
+    "e3": "4299b796-ae7e-5d4b-9ff2-c6bbb83f6486",
+}
+RUN_KEYS = ("index", "label", "execution_identity", "configuration_hash", "dataset_fingerprint", "dataset_identity")
 DPI = 300
 WIDTH = 6.3
-BLUE, OCHRE, GREY, INK = "#34566b", "#8a6242", "#dedede", "#222222"
+BLUE, OCHRE, INK = "#34566b", "#8a6242", "#222222"
 MILESTONES = {
     "loss_at_sim": "Pérdida",
     "gap_observed_at_sim": "Hueco en Tierra",
@@ -61,17 +75,6 @@ def parse_json(raw, *, native_floats=False):
                       object_pairs_hook=reject_duplicate_keys)
 
 
-def read_publication_header(path):
-    """Lee los metadatos V2 anteriores a run_results, sin recorrer los eventos."""
-    marker = b'  "run_results": [\n'
-    max_header_bytes = 16 * 1024 * 1024
-    with path.open("rb") as stream:
-        prefix = stream.read(max_header_bytes)
-    header, found, _ = prefix.partition(marker)
-    require(found and header.endswith(b",\n"), f"encabezado V2 no reconocido en {path}")
-    return parse_json(header[:-2] + b"\n}"), sha256(header + found).hexdigest()
-
-
 def decimal(value):
     result = Decimal(value)
     require(result.is_finite(), f"métrica no finita: {value}")
@@ -83,142 +86,133 @@ def checkpoint(value, expected, places, context):
     check(actual, None if expected is None else Decimal(str(expected)), context)
 
 
+def campaign_runs(manifest, records, family, identity, scenario, software):
+    count = FAMILY_COUNTS[family]
+    check(manifest["campaign_identity"], identity, family)
+    check(manifest["status"], "COMPLETED", family)
+    check(tuple(manifest[key] for key in ("run_count", "completed_count", "failed_count")),
+          (count, count, 0), family)
+    check(len(records), count, family)
+    runs = {}
+    for ordinal, (run, record) in enumerate(zip(manifest["runs"], records, strict=True)):
+        description = run["manifest"]
+        context = f"{scenario} · {family} · {run['label']}"
+        check(run["index"], ordinal, context)
+        check(tuple(run[key] for key in RUN_KEYS), tuple(record[key] for key in RUN_KEYS), context)
+        check((run["completed"], run["failed"]), (True, False), context)
+        terminal = description["terminal"]
+        check((terminal["engine_status"], terminal["completed"]), ("COMPLETED", True), context)
+        check(description["scenario_id"], scenario, context)
+        for key, value in software.items():
+            check(description[key], value, context)
+        for key in RUN_KEYS[2:]:
+            check(description[key], run[key], context)
+        label = run["label"]
+        require(label not in runs, f"{context}: tratamiento duplicado")
+        runs[label] = {"description": description, "identifiers": {key: run[key] for key in RUN_KEYS}}
+    return runs
+
+
 @dataclass
-class Campaign:
-    scenario: str
+class AlessiRC1:
+    directory: Path
+
+    @property
+    def provenance(self):
+        return {"release": "v1.0.0-rc1", "source_revision": RC1, "scenario_id": RC1_SCENARIO}
+
+    def family(self, name):
+        identity = RC1_CAMPAIGNS[name]
+        relative = f"official/{name}/{identity}.json"
+        package_path = self.directory / relative
+        manifest_path = self.directory / "manifests" / f"{identity}.json"
+        package, package_hash = read_json(package_path)
+        order, order_hash = read_json(manifest_path)
+        for document in (package, order):
+            check((document["role"], document["family"], document["campaign_identity"]),
+                  ("official", name, identity), name)
+            check(document["reproducibility"]["source_revision"], RC1, name)
+        check(order["evidence_file"], relative, name)
+        manifest = package["campaign_manifest"]
+        check(package["campaign_id"], manifest["campaign_id"], name)
+        check(order["campaign_id"], manifest["campaign_id"], name)
+        software = {"source_revision": RC1, "source_state": "clean", "software_version": "1.0.0-rc1"}
+        runs = campaign_runs(manifest, order["run_order"], name, identity, RC1_SCENARIO, software)
+        capacity = None
+        if name == "e2":
+            first = next(iter(runs.values()))["description"]
+            scenario = Scenario.model_validate(first["specification"]["scenario"])
+            start = first["workload"]["start_time_sim"]
+            end = max(contact.end_time_sim for contact in scenario.contacts
+                      if contact.source == "MARS" and contact.destination == "RELAY")
+            capacity = reference_mars_to_relay_capacity(
+                scenario, interval_start_sim=start, interval_end_sim=end
+            ).serialized_capacity_bytes
+        return {"runs": runs, "capacity_bytes": capacity, "source": {
+            "scenario": "Alessi", "family": name, "campaign_id": manifest["campaign_id"],
+            "campaign_identity": identity, "official_package": {"path": str(package_path), "sha256": package_hash},
+            "official_manifest": {"path": str(manifest_path), "sha256": order_hash},
+        }}
+
+    def first_contact(self, run):
+        scenario = Scenario.model_validate(run["description"]["specification"]["scenario"])
+        return first_forward_contact(scenario.contacts), {"field": "manifest.specification.scenario.contacts"}
+
+
+@dataclass
+class OrbitA:
     directory: Path
     index: dict
     provenance: dict
 
     @classmethod
-    def load(cls, scenario, directory):
-        index_path = directory / "publicacion/bank-index.json"
-        raw_index, digest = read_json(index_path, native_floats=True)
-        index = validate_bank_run_index(raw_index)
-        closure_path = directory / "index-closure.json"
-        closure, closure_hash = read_json(closure_path)
-        check(index["snapshot"]["kind"], "final", index_path)
-        check(closure["status"], "verified", closure_path)
-        check(closure["snapshots"][-1], {
-            "file": index_path.name, "sha256": digest, "state": "complete",
-        }, closure_path)
-        require(closure["entries"] == index["entries"], f"{scenario}: entradas de cierre distintas del índice")
-        counts = FAMILY_COUNTS if scenario == "Alessi" else {
-            family: FAMILY_COUNTS[family] for family in ("e1", "e2", "e3")
-        }
-        check({entry["experiment_id"]: len(entry["runs"]) for entry in index["entries"]},
-              counts, f"{scenario} · tratamientos por familia")
-        for entry in index["entries"]:
-            check(entry["publication_status"], "published", f"{scenario} · {entry['experiment_id']}")
-            check(entry["campaign_status"], "COMPLETED", f"{scenario} · {entry['experiment_id']}")
-        preflight_path = directory / "preflight.json"
-        preflight, preflight_hash = read_json(preflight_path)
-        docker_path = directory / "docker-state.json"
-        docker_state, docker_hash = read_json(docker_path)
-        check((docker_state["Status"], docker_state["ExitCode"], docker_state["OOMKilled"]),
-              ("exited", 0, False), docker_path)
-        image_path = directory / "image-inspect.json"
-        images, image_hash = read_json(image_path)
-        image, = images
-        gate_path = directory / ("rc1-gate.json" if scenario == "Alessi" else "pilot-differential.json")
-        gate, gate_hash = read_json(gate_path)
-        check(gate["status"], "PASS", gate_path)
-        provenance = {
-            "final_index": {"path": str(index_path), "sha256": digest},
-            "index_closure": {"path": str(closure_path), "sha256": closure_hash},
-            "preflight": {"path": str(preflight_path), "sha256": preflight_hash},
-            "docker_state": {"path": str(docker_path), "sha256": docker_hash},
-            "docker_image_inspect": {"path": str(image_path), "sha256": image_hash},
-            "docker_image_id": image["Id"],
-            "scientific_gate": {"path": str(gate_path), "sha256": gate_hash},
-            "software": index["software_provenance"],
-            "frozen_source_inventory_sha256": preflight["frozen_source_inventory_sha256"],
-            "python": preflight["python"],
-            "packages": preflight["packages"],
-        }
-        if scenario == "Alessi":
-            revision_path = directory.parent / "rc1-revision.txt"
-            revision = revision_path.read_bytes()
-            check(revision.decode("utf-8-sig").strip(), RC1, revision_path)
-            provenance["rc1_reference"] = {
-                "release": "v1.0.0-rc1", "revision": RC1,
-                "path": str(revision_path), "sha256": sha256(revision).hexdigest(),
-            }
-        return cls(scenario, directory, index, provenance)
+    def load(cls, directory):
+        path = directory / "publicacion/bank-index.json"
+        raw, digest = read_json(path, native_floats=True)
+        index = validate_bank_run_index(raw)
+        check(index["snapshot"]["kind"], "final", path)
+        check(index["configuration"]["scenario"]["id"], ORBIT_SCENARIO, path)
+        check({entry["experiment_id"]: entry["campaign_identity"] for entry in index["entries"]},
+              ORBIT_CAMPAIGNS, path)
+        return cls(directory, index, {"final_index": {"path": str(path), "sha256": digest},
+                                     "software": index["software_provenance"], "scenario_id": ORBIT_SCENARIO})
 
     def family(self, name):
-        entry, = [entry for entry in self.index["entries"] if entry["experiment_id"] == name]
-        artifact = entry["artifact"]
-        publication = self.directory / "publicacion" / artifact["relative_path"]
-        context = f"{self.scenario} · {name}"
-        check(publication.stat().st_size, artifact["size_bytes"], f"{context} · bytes publicados")
-        header, header_hash = read_publication_header(publication)
-        check(header["bank_result_schema_version"], 1, context)
-        check(header["artifact_type"], f"{name}_configurable_bank_result", context)
-        for key in ("contact_plan_fingerprint", "contact_plan_definition_fingerprint"):
-            check(header[key], self.index["contact_plan"][key], f"{context} · {key}")
-        compact_path = self.directory / f"science-{name}.json"
-        compact, compact_hash = read_json(compact_path)
-        manifest = header["campaign_manifest"]
-        # verify_science.py escribe los decimales de la proyección como cadenas.
-        projected = json.loads(json.dumps(manifest, default=str))
-        require(projected == compact["manifest"], f"{context}: el manifiesto publicado difiere de {compact_path}")
-        require(json.loads(json.dumps(header.get("reference_capacity"), default=str))
-                == compact["reference_capacity"], f"{context}: capacidad de referencia contradictoria")
-        for key in ("campaign_id", "campaign_identity"):
-            check(manifest[key], entry[key], f"{context} · {key}")
-        for key in ("run_count", "completed_count"):
-            check(manifest[key], len(entry["runs"]), f"{context} · {key}")
-        check(manifest["failed_count"], 0, context)
-        runs = {}
-        for run, indexed, audit in zip(manifest["runs"], entry["runs"], compact["runs"], strict=True):
-            label = run["label"]
-            for key in ("index", "label", "dataset_identity", "dataset_fingerprint",
-                        "execution_identity", "configuration_hash"):
-                check(run[key], indexed[key], f"{context} · {label} · {key}")
-            description = run["manifest"]
-            for key, expected in self.index["software_provenance"].items():
-                check(description[key], expected, f"{context} · {label} · {key}")
-            check(description["experiment_identity"], indexed["experiment_identity"], context)
-            check(run["completed"], True, context)
-            check(indexed["terminal"]["completed"], True, context)
-            check(description["terminal"]["engine_status"], indexed["terminal"]["engine_status"], context)
+        entry, = (entry for entry in self.index["entries"] if entry["experiment_id"] == name)
+        check((entry["publication_status"], entry["campaign_status"]), ("published", "COMPLETED"), name)
+        path = self.directory / f"science-{name}.json"
+        compact, digest = read_json(path)
+        manifest = compact["manifest"]
+        check(manifest["campaign_id"], entry["campaign_id"], name)
+        runs = campaign_runs(manifest, entry["runs"], name, ORBIT_CAMPAIGNS[name],
+                             ORBIT_SCENARIO, self.index["software_provenance"])
+        for run, audit in zip(runs.values(), compact["runs"], strict=True):
             body = audit["body"]
-            check(body["dataset_fingerprint"], run["dataset_fingerprint"], context)
-            check(body["events"], description["dataset_event_count"], context)
-            require(label not in runs, f"{context}: tratamiento duplicado {label}")
-            runs[label] = {
-                "description": description, "body": body,
-                "identifiers": {key: run[key] for key in (
-                    "label", "index", "execution_identity", "configuration_hash", "dataset_fingerprint"
-                )} | {"body_sha256_recorded": body["sha256"], "trace_sha256_recorded": audit["trace"]["sha256"]},
-            }
-        return {
-            "runs": runs,
-            "reference_capacity": header.get("reference_capacity"),
-            "source": {
-                "scenario": self.scenario, "family": name,
-                "campaign_id": manifest["campaign_id"], "campaign_identity": manifest["campaign_identity"],
-                "publication": {"path": str(publication), "sha256_recorded": artifact["sha256"],
-                                "header_prefix_sha256": header_hash, "size_bytes": artifact["size_bytes"]},
-                "scientific_projection": {"path": str(compact_path), "sha256": compact_hash},
-            },
-        }
+            check(body["dataset_fingerprint"], run["identifiers"]["dataset_fingerprint"], name)
+            check(body["events"], run["description"]["dataset_event_count"], name)
+            run["body"] = body
+        capacity = compact["reference_capacity"]
+        return {"runs": runs, "capacity_bytes": None if capacity is None else capacity["serialized_capacity_bytes"],
+                "source": {"scenario": "ORBIT-A", "family": name, "campaign_id": manifest["campaign_id"],
+                           "campaign_identity": manifest["campaign_identity"], "indexed_publication": entry["artifact"],
+                           "scientific_projection": {"path": str(path), "sha256": digest}}}
 
-    def first_contact(self):
-        reference = self.index["contact_plan"]
-        relative = Path(reference["source_path"]).relative_to("/frozen/inputs")
-        inputs = (self.directory.parent / "inputs").resolve()
-        path = (inputs / relative).resolve()
-        require(path.is_relative_to(inputs), f"ruta de plan fuera de inputs: {relative}")
+    def first_contact(self, run):
+        path = self.directory.parent / "inputs/orbit-a/contact-plan.json"
         source = {}
         plan = read_contact_plan(path, source=source)
-        check(source["sha256"], reference["sha256"], path)
-        contact = min(
-            (item for item in plan.contacts if item.source == "MARS" and item.destination == "RELAY"),
-            key=lambda item: (item.start_time_sim, item.contact_id),
-        )
-        return contact, source
+        check(plan.contact_plan_id, ORBIT_PLAN, path)
+        check(source["sha256"], self.index["contact_plan"]["sha256"], path)
+        scenario = Scenario.model_validate(run["description"]["specification"]["scenario"])
+        require({contact.contact_id: contact for contact in plan.contacts}
+                == {contact.contact_id: contact for contact in scenario.contacts},
+                f"{path}: los contactos difieren de la especificación publicada")
+        return first_forward_contact(plan.contacts), source
+
+
+def first_forward_contact(contacts):
+    return min((contact for contact in contacts if contact.source == "MARS" and contact.destination == "RELAY"),
+               key=lambda contact: (contact.start_time_sim, contact.contact_id))
 
 
 def delivery(run, context):
@@ -266,18 +260,14 @@ def e1_schedule(campaigns, data):
         counts = delivery(run, scenario)
         profile = Workload.model_validate(run["description"]["workload"])
         times = profile.generation_timestamps()
-        contact, plan_source = campaigns[scenario].first_contact()
+        contact, plan_source = campaigns[scenario].first_contact(run)
         opening, closing = contact.start_time_sim, contact.end_time_sim
-        body = run["body"]
         check(len(times), counts["G"], scenario)
-        check((decimal(str(times[0])), decimal(str(times[-1]))),
-              (body["generation_first_sim"], body["generation_last_sim"]), f"{scenario} · auditoría del dataset")
-        observed = [item for item in run["description"]["metrics"]["contacts"]["items"]
-                    if item["contact_id"] == contact.contact_id]
-        item, = observed
-        check((item["source"], item["destination"]), ("MARS", "RELAY"), scenario)
-        check((item["planned_start_sim"], item["planned_end_sim"]),
-              (decimal(str(opening)), decimal(str(closing))), f"{scenario} · ventana en el manifiesto")
+        if scenario == "ORBIT-A":
+            body = run["body"]
+            check((decimal(str(times[0])), decimal(str(times[-1]))),
+                  (decimal(body["generation_first_sim"]), decimal(body["generation_last_sim"])),
+                  f"{scenario} · auditoría del dataset")
         before = sum(time < opening for time in times)
         during = sum(opening <= time < closing for time in times)
         after = len(times) - before - during
@@ -294,39 +284,6 @@ def e1_schedule(campaigns, data):
                      "contact_open_s": opening, "contact_close_s": closing,
                      "events_before": before, "events_during": during, "events_after": after})
         provenance.append(sources(family, ("individual",)) | {"frozen_contact_plan": plan_source})
-    return rows, provenance
-
-
-def e1_grouping(_, data):
-    rows, provenance = [], []
-    links = ("mars_to_relay_bytes", "relay_to_earth_bytes", "earth_to_relay_bytes", "relay_to_mars_bytes")
-    expected_units = {"Alessi": (10000, 1000, 400, 200), "ORBIT-A": (10000, 1385, 810, 619)}
-    labels = ("individual", "fixed_batch_10", "fixed_batch_25", "fixed_batch_50")
-    for scenario in SCENARIOS:
-        family = data[scenario]
-        check(set(family["runs"]), set(labels), f"{scenario} · E1 · tratamientos")
-        scenario_rows = []
-        for label, expected_strategy, expected_count in zip(labels, STRATEGIES, expected_units[scenario], strict=True):
-            run = family["runs"][label]
-            context = f"{scenario} · E1 · {label}"
-            check(strategy(run), expected_strategy, context)
-            counts = delivery(run, context)
-            metrics = run["description"]["metrics"]
-            traffic = metrics["traffic"]
-            total = traffic["total_transport_application_bytes"]
-            check(total, sum(traffic[key] for key in links), f"{context} · tráfico de los cuatro enlaces")
-            units = metrics["sync_units_created"]
-            check(units, expected_count, f"{context} · SyncUnit")
-            scenario_rows.append({"scenario": scenario, "treatment": label, "strategy": expected_strategy,
-                                  **counts, "sync_units_created": units, "total_network_bytes": total,
-                                  "initial_telemetry_syncunit_bytes": traffic["telemetry_initial_syncunit_bytes_created"],
-                                  **{key: traffic[key] for key in links}})
-        if scenario == "Alessi":
-            for field, expected in (("total_network_bytes", "9.11"), ("initial_telemetry_syncunit_bytes", "4.78")):
-                start, end = scenario_rows[0][field], scenario_rows[-1][field]
-                checkpoint(Decimal(100 * (start - end)) / start, expected, 2, f"Alessi · E1 · {field}")
-        rows.extend(scenario_rows)
-        provenance.append(sources(family, labels))
     return rows, provenance
 
 
@@ -366,9 +323,12 @@ def e2_delivery(_, data):
             if expected:
                 for field, value in zip(("p_over_g", "c_over_g"), expected[arms.index(arm)], strict=True):
                     checkpoint(counts[field] * 100, value, 2, f"{context} · {field}")
-            rows.append({"scenario": scenario, "treatment": label, "offered_load_percent": level,
+            # El CSV conserva el identificador por fracción y estrategia; el manifest registra la etiqueta de origen.
+            arm_slug = "individual" if arm == "Individual" else "fixed_batch"
+            rows.append({"scenario": scenario, "treatment": f"load_{LEVELS.index(level)}_{arm_slug}",
+                         "offered_load_percent": level,
                          "strategy": arm, **counts,
-                         "nominal_mars_relay_capacity_bytes": family["reference_capacity"]["serialized_capacity_bytes"]})
+                         "nominal_mars_relay_capacity_bytes": family["capacity_bytes"]})
             labels.append(label)
         provenance.append(sources(family, labels))
     return rows, provenance
@@ -426,44 +386,6 @@ def e3_timeline(_, data):
     return rows, [sources(data[scenario], ("B", "D")) for scenario in SCENARIOS]
 
 
-def e3_state(_, data):
-    rows = []
-    for scenario, label, policy, context, run in e3_records(data):
-        check(run["description"]["recovery_policy"], policy, context)
-        counts = delivery(run, context)
-        if scenario == "ORBIT-A":
-            expected = (9999, 9999, 1, 0, 1) if label == "B" else (10000, 9999, 0, 1, 1)
-            check(tuple(counts[key] for key in ("P", "C", "M", "U", "B")), expected, context)
-        rows.append({"scenario": scenario, "treatment": label, "policy": policy, **counts})
-    return rows, [sources(data[scenario], ("B", "D")) for scenario in SCENARIOS]
-
-
-def e3_sensitivity(_, data):
-    family = data["Alessi"]
-    labels = [f"{sequence}-{policy}" for sequence in SEQUENCES for policy in POLICIES]
-    check(set(family["runs"]), set(labels), "Alessi · sensibilidad · tratamientos")
-    rows = []
-    for sequence, delta in zip(SEQUENCES, (-16, 80, 80), strict=True):
-        pair = []
-        for policy in POLICIES:
-            label = f"{sequence}-{policy}"
-            run = family["runs"][label]
-            counts = delivery(run, label)
-            event, times = episode(run, sequence, policy, label)
-            require(times["origin_confirmed_at_sim"] is not None, f"{label}: falta confirmación")
-            pair.append({"scenario": "Alessi", "treatment": label, "sequence": sequence, "policy": policy,
-                         **counts, "event_id": event["event_id"], **times,
-                         "loss_to_trigger_s": event["loss_to_trigger_seconds"],
-                         "loss_to_earth_recovery_s": event["loss_to_earth_recovery_seconds"],
-                         "policy_recovery_network_bytes": event["policy_recovery_network_bytes"]})
-        difference = (pair[1]["origin_confirmed_at_sim"] - pair[0]["origin_confirmed_at_sim"]) * 10**6
-        checkpoint(difference, delta, 0, f"Alessi · sensibilidad · secuencia {sequence} · receptor menos emisor (µs)")
-        for row in pair:
-            row["receiver_minus_sender_confirmation_us"] = difference
-        rows.extend(pair)
-    return rows, [sources(family, labels)]
-
-
 def integer_es(value, _=None):
     return f"{value:,.0f}".replace(",", ".")
 
@@ -491,51 +413,17 @@ def plot_schedule(rows):
     return fig
 
 
-def plot_grouping(rows):
-    fig, axes = plt.subplots(1, 2, figsize=(WIDTH, 3.05), layout="constrained")
-    fig.suptitle("E1 — Efecto del agrupamiento por escenario")
-    for ax, ylabel, metric in zip(axes, ("Cantidad de SyncUnit", "Tráfico total de red (B)"),
-                                 ("sync_units_created", "total_network_bytes"), strict=True):
-        for i, (scenario, color, hatch) in enumerate(zip(SCENARIOS, (BLUE, OCHRE), ("", "///"), strict=True)):
-            values = [row[metric] for row in rows if row["scenario"] == scenario]
-            ax.bar([x + (i - 0.5) * 0.36 for x in range(len(STRATEGIES))], values, width=0.36,
-                   color=color if i == 0 else "white", edgecolor=color, hatch=hatch, label=scenario, zorder=3)
-        ax.set(ylabel=ylabel, xticks=range(len(STRATEGIES)), xticklabels=STRATEGIES)
-        ax.tick_params(axis="x", labelsize=8, length=0)
-        ax.yaxis.set_major_formatter(FuncFormatter(integer_es))
-        ax.grid(axis="y")
-    handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="outside lower center", ncols=2)
-    return fig
-
-
-def plot_e2(rows, *, composition=False):
-    title = ("E2 — Composición del estado final" if composition else
-             "E2 — Persistencia y confirmación a igual presión relativa")
-    fig, axes = plt.subplots(2, 2, figsize=(WIDTH, 4.45 if composition else 4.15),
-                             sharex=True, sharey=True, layout="constrained")
-    fig.suptitle(title)
+def plot_e2(rows):
+    fig, axes = plt.subplots(2, 2, figsize=(WIDTH, 4.15), sharex=True, sharey=True, layout="constrained")
+    fig.suptitle("E2 — Persistencia y confirmación a igual presión relativa")
     for idx, scenario in enumerate(SCENARIOS):
         for col, arm in enumerate(("Individual", "Batch25")):
             ax = axes[idx, col]
             panel = [row for row in rows if row["scenario"] == scenario and row["strategy"] == arm]
-            if composition:
-                bottom = [0.0] * len(LEVELS)
-                segments = (
-                    ("c_over_g", "C · Confirmadas en Marte", BLUE, ""),
-                    ("u_over_g", "U · Persistidas en Tierra sin confirmar", OCHRE, "///"),
-                    ("m_over_g", "M · Pendientes de persistir en Tierra", GREY, ".."),
-                )
-                for metric, label, color, hatch in segments:
-                    height = [float(row[metric]) for row in panel]
-                    ax.bar(LEVELS, height, bottom=bottom, width=7, label=label, color=color,
-                           edgecolor=INK, hatch=hatch, linewidth=0.5, zorder=3)
-                    bottom = [base + value for base, value in zip(bottom, height, strict=True)]
-            else:
-                ax.plot(LEVELS, [row["p_over_g"] for row in panel], "o-", color=BLUE, markersize=4.5,
-                        label="P/G · Persistencia en Tierra", zorder=3)
-                ax.plot(LEVELS, [row["c_over_g"] for row in panel], "x--", color=OCHRE, markersize=5,
-                        label="C/G · Confirmación en Marte", zorder=4)
+            ax.plot(LEVELS, [row["p_over_g"] for row in panel], "o-", color=BLUE, markersize=4.5,
+                    label="P/G · Persistencia en Tierra", zorder=3)
+            ax.plot(LEVELS, [row["c_over_g"] for row in panel], "x--", color=OCHRE, markersize=5,
+                    label="C/G · Confirmación en Marte", zorder=4)
             ax.set(title=f"{scenario} · {arm}", ylim=(0, 1.045), yticks=(0, 0.25, 0.5, 0.75, 1),
                    xticks=LEVELS, xticklabels=[f"{level}\u202f%" for level in LEVELS])
             ax.tick_params(axis="x", labelsize=7, pad=2)
@@ -545,7 +433,7 @@ def plot_e2(rows, *, composition=False):
                 plt.setp(ax.get_xticklabels(), rotation=27, ha="right", rotation_mode="anchor")
                 ax.set_xlabel("Carga ofrecida relativa")
     handles, labels = axes[0, 0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="outside lower center", ncols=1 if composition else 2)
+    fig.legend(handles, labels, loc="outside lower center", ncols=2)
     return fig
 
 
@@ -585,32 +473,6 @@ def plot_timeline(rows):
     return fig
 
 
-def plot_state(rows):
-    fig, ax = plt.subplots(figsize=(WIDTH, 2.65), layout="constrained")
-    fig.suptitle("E3 — Estado final de la telemetría")
-    ax.set_axis_off()
-    cells = []
-    for row in rows:
-        label = f"{row['scenario']} · E3-{row['treatment']}\n{row['policy']}"
-        cells.append([label] + [integer_es(row[key]) for key in ("P", "C", "M", "U", "B")])
-    table = ax.table(cellText=cells, colLabels=("Escenario y tratamiento", "P", "C", "M", "U", "B"),
-                     colWidths=(0.37, 0.135, 0.135, 0.12, 0.12, 0.12), cellLoc="center",
-                     bbox=(0, 0.02, 1, 0.95))
-    table.auto_set_font_size(False)
-    table.set_fontsize(9)
-    for (row, col), cell in table.get_celld().items():
-        cell.visible_edges = "B" if row in (0, 2, 4) else ""
-        cell.set_edgecolor("#888888")
-        cell.set_linewidth(0.5)
-        if row == 0 or (row >= 3 and col >= 3 and cells[row - 1][col] == "1"):
-            cell.set_text_props(weight="bold")
-    return fig
-
-
-def plot_composition(rows):
-    return plot_e2(rows, composition=True)
-
-
 @dataclass(frozen=True)
 class Product:
     name: str
@@ -620,27 +482,18 @@ class Product:
     extract: object
     plot: object
     metrics: tuple
+    figure_labels: tuple = ()
 
 
 PRODUCTS = (
     Product("fig_6_2_e1_generation_contacts", "Generación y primera oportunidad Marte → relé",
             "e1", SCENARIOS, e1_schedule, plot_schedule,
             ("generation_start_s", "generation_last_s", "contact_open_s", "contact_close_s",
-             "events_before", "events_during", "events_after")),
-    Product("fig_e1_grouping_network_traffic", "Agrupamiento y tráfico total de red",
-            "e1", SCENARIOS, e1_grouping, plot_grouping, ("sync_units_created", "total_network_bytes")),
+             "events_before", "events_during", "events_after"), ("6.1", "A.1")),
     Product("fig_6_1_e2_persistence_confirmation", "Persistencia y confirmación a igual presión relativa",
-            "e2", SCENARIOS, e2_delivery, plot_e2, ("offered_load_percent", "p_over_g", "c_over_g")),
-    Product("fig_e2_final_state_composition", "Composición del estado final del modelo de aplicación",
-            "e2", SCENARIOS, e2_delivery, plot_composition, ("offered_load_percent", "c_over_g", "u_over_g", "m_over_g")),
+            "e2", SCENARIOS, e2_delivery, plot_e2, ("offered_load_percent", "p_over_g", "c_over_g"), ("6.2",)),
     Product("fig_e3_recovery_timeline", "Cronología de recuperación con hitos absolutos",
-            "e3", SCENARIOS, e3_timeline, plot_timeline, tuple(MILESTONES)),
-    Product("fig_e3_final_state_matrix", "Estado final de los episodios con pérdida dirigida",
-            "e3", SCENARIOS, e3_state, plot_state, ("P", "C", "M", "U", "B")),
-    Product("e3_sensitivity_alessi", "Sensibilidad de E3 en Alessi, tabla de soporte",
-            "e3_sensitivity", ("Alessi",), e3_sensitivity, None,
-            ("sequence", "loss_to_trigger_s", "loss_to_earth_recovery_s", "policy_recovery_network_bytes",
-             "receiver_minus_sender_confirmation_us")),
+            "e3", SCENARIOS, e3_timeline, plot_timeline, tuple(MILESTONES), ("6.3",)),
 )
 
 
@@ -667,9 +520,6 @@ def write_product(product, rows, output):
 
 
 def generate(campaigns, output):
-    for field in ("software", "frozen_source_inventory_sha256", "python", "packages", "docker_image_id"):
-        check(campaigns["ORBIT-A"].provenance[field], campaigns["Alessi"].provenance[field],
-              f"composición efectiva · {field}")
     output.mkdir(parents=True, exist_ok=True)
     require(not any(output.iterdir()), f"la salida debe estar vacía: {output}")
     (output / "data").mkdir()
@@ -703,6 +553,7 @@ def generate(campaigns, output):
             continue
         published.append({
             "name": product.name, "purpose": product.purpose, "scenarios": product.scenarios,
+            "figure_labels": product.figure_labels,
             "campaigns": source_records, "metrics": product.metrics, "files": files,
             "kind": "table" if product.plot is None else "figure",
         })
@@ -720,17 +571,16 @@ def generate(campaigns, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--alessi", required=True, type=Path, help="Directorio alessi del cierre integral.")
+    parser.add_argument("--alessi", required=True, type=Path, help="Directorio evidence/ con los paquetes y manifests de Alessi RC1.")
     parser.add_argument("--orbit-a", required=True, type=Path, help="Directorio orbit-a del cierre integral.")
     parser.add_argument("--output", required=True, type=Path, help="Directorio nuevo o vacío para SVG, PNG y CSV.")
     args = parser.parse_args()
     try:
         output = args.output.resolve()
-        for source in (args.alessi, args.orbit_a):
-            require(not output.is_relative_to(source.resolve().parent),
+        for source in (args.alessi, args.orbit_a.parent):
+            require(not output.is_relative_to(source.resolve()),
                     f"la salida debe quedar fuera del árbol de evidencia: {output}")
-        campaigns = {name: Campaign.load(name, path) for name, path in
-                     zip(SCENARIOS, (args.alessi, args.orbit_a), strict=True)}
+        campaigns = {"Alessi": AlessiRC1(args.alessi), "ORBIT-A": OrbitA.load(args.orbit_a)}
         return generate(campaigns, output)
     except (OSError, ValueError, KeyError, TypeError) as error:
         print(f"Evidencia o destino inválido: {error}", file=sys.stderr)
