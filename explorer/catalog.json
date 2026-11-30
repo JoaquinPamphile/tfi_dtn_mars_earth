@@ -1,12 +1,24 @@
 {
   "Alessi": {
-    "directory": "alessi",
-    "gate": "rc1-gate.json",
-    "scope": "Equivalencia con RC1 y cuerpos V2 archivados"
+    "directory": "alessi-rc1",
+    "scenario_id": "research-alessi-baseline",
+    "release": "v1.0.0-rc1",
+    "source_revision": "86597493672d2ebd445993999e1940b5471222b2",
+    "campaigns": {
+      "e1": "efe47dd9-61f4-50d5-a2ba-11144c800493",
+      "e2": "d66bf23b-6392-5e01-b9c5-c0531c098d9d",
+      "e3": "b0228a7c-cd9a-515a-b799-96aaed75841a"
+    },
+    "scope": "Referencia científica histórica RC1"
   },
   "ORBIT-A": {
     "directory": "orbit-a",
-    "gate": "pilot-differential.json",
-    "scope": "Contraste E2 con 12 pilotos"
+    "scenario_id": "orbit-a-scientific",
+    "campaigns": {
+      "e1": "4e8a1c74-a5f3-5bcf-829c-7f702bf53fbd",
+      "e2": "c2ebf4fd-4ca8-521b-9116-3eb77d472aeb",
+      "e3": "4299b796-ae7e-5d4b-9ff2-c6bbb83f6486"
+    },
+    "scope": "Proyecciones verificadas de la campaña científica final"
   }
 }

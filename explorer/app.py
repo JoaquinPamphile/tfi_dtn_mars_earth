@@ -9,13 +9,12 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from evidence import (CATALOG, LINKS, READ_ERRORS, SCENARIOS, TRACE_MILESTONES, campaign, contact_plan,
-                      load_family, relative_byte_savings, sensitivity_rows)
+from evidence import (CATALOG, LINKS, MILESTONES, READ_ERRORS, SCENARIOS, campaign, contact_plan,
+                      family_summary, load_family, relative_byte_savings)
 from exports import evidence_csv, references, unit
 
 ROOT = Path(os.environ.get("DTN_EVIDENCE_ROOT", "/evidence"))
-PAGES = ("Resumen", "ContactPlans", "E1 · Agrupamiento", "E2 · Carga", "E3 · Recuperación", "Comparar",
-         "E3 · Sensibilidad")
+PAGES = ("Resumen", "ContactPlans", "E1 · Agrupamiento", "E2 · Carga", "E3 · Recuperación", "Comparar")
 PALETTE = ("#0B827B", "#8254BB", "#A44E2D", "#3569A1", "#65772E")
 COLORS = {name: PALETTE[i % len(PALETTE)] for i, name in enumerate(SCENARIOS)}
 COUNTS = {"G": "G · Generados", "P": "P · Persistidos", "C": "C · Confirmados",
@@ -29,9 +28,6 @@ CONTACT_COLUMNS = {"contacto": "Contacto", "enlace": "Enlace", "inicio_s": "Inic
                    "fin_s": "Fin (s sim.)", "duración_s": "Duración (s)", "tasa_bps": "Tasa (bit/s)",
                    "capacidad_B": "Capacidad nominal (B)", "propagación_s": "Propagación (s)"}
 CONTACT_SUMMARY = {key: CONTACT_COLUMNS[key] for key in ("enlace", "inicio_s", "fin_s", "duración_s", "tasa_bps")}
-ACK_COLUMNS = {"hito": "Observación", "tiempo_s": "Instante (s sim.)", "índice_traza": "Índice de traza",
-               "registro": "Registro", "sync_unit_id": "SyncUnit", "ack_id": "Identidad del ACK",
-               "ingest_trace_index": "Índice de ingesta vinculado"}
 RULES = {
     "e1": "Los bytes de red suman tráfico de aplicación en los cuatro enlaces. La frescura mide el tiempo entre "
           "generación y primera persistencia en Tierra. La convergencia usa el reloj absoluto de simulación.",
@@ -65,16 +61,12 @@ def cached_campaign(scenario):
 
 @st.cache_data(ttl=600)
 def cached_plan(scenario):
-    info = cached_campaign(scenario)
-    if not info["historical"].get("documental"):
-        raise ValueError("El ContactPlan requiere un cierre documental archivado.")
-    return contact_plan(ROOT, info["index"])
+    return contact_plan(cached_campaign(scenario))
 
 
 @st.cache_data(ttl=600)
 def cached_family(scenario, family):
-    info = cached_campaign(scenario)
-    return load_family(info["directory"], info["index"], family)
+    return load_family(cached_campaign(scenario), family)
 
 
 def evidence_notice(title, detail):
@@ -118,8 +110,8 @@ def table(rows, columns, *, export=None, column_config=None):
 
 def provenance(sources, selection=None):
     with st.expander("Procedencia y huellas"):
-        st.caption("Las huellas archivadas documentan el cierre histórico. La comprobación local tiene el alcance "
-                   "indicado en cada fuente. Las rutas corresponden al contenedor.")
+        st.caption("La fuente consultada identifica el archivo leído. Las referencias archivadas documentan la "
+                   "publicación original. Las rutas corresponden al contenedor.")
         st.json(sources, expanded=1)
         if selection is not None:
             st.caption("Exportá el PNG desde el icono de cámara del gráfico y guardá esta ficha junto a la imagen.")
@@ -159,36 +151,25 @@ def summary(selected):
                 continue
             if selected == scenario:
                 selected_info = data
-            index = data["index"]
-            total = sum(len(entry["runs"]) for entry in index["entries"])
-            st.metric("Tratamientos en el índice", total)
-            if data["warnings"]:
-                evidence_notice("Verificación histórica incompleta", " · ".join(data["warnings"]))
-            else:
-                st.success("Verificación histórica registrada")
-            for issue in data["availability"].values():
-                evidence_notice("Artefacto no disponible", issue)
+            total = sum(entry["Tratamientos"] for entry in family_summary(data))
+            st.metric("Tratamientos académicos", total)
+            st.success("Evidencia RC1 disponible" if scenario == "Alessi" else "Índice final disponible")
             st.caption(CATALOG[scenario]["scope"])
-            st.caption(f"Consulta local · {data['consultation']}")
-            st.code(index["configuration"]["scenario"]["id"], language=None)
+            st.code(data["scenario_id"], language=None)
     if selected_info is None:
         return
-    index = selected_info["index"]
-    config = index["configuration"]
+    config = selected_info["summary"]
     st.subheader(f"Configuración · {selected}")
     cols = st.columns(3)
-    cols[0].metric("Horizonte", f"{fmt(config['scenario']['horizon_seconds'] / 3600, 1)} h")
+    cols[0].metric("Horizonte", f"{fmt(config['horizon'] / 3600, 1)} h")
     cols[1].metric("Semilla", config["seed"])
-    interval = (config["experiments"].get("e1") or {}).get("event_interval_seconds")
+    interval = config["event_interval"]
     cols[2].metric("Generación E1", f"{fmt(interval, 3)} s/evento" if interval is not None else "—")
-    st.caption(config["scenario"]["description"])
-    st.dataframe([{"Familia": entry["experiment_id"].upper(), "Tratamientos": len(entry["runs"]),
-                   "Publicación": entry["publication_status"], "Identidad de campaña": entry["campaign_identity"]}
-                  for entry in index["entries"]], hide_index=True)
+    st.caption(config["description"])
+    st.dataframe(family_summary(selected_info), hide_index=True)
     with st.expander("Parámetros por familia"):
-        st.json(config["experiments"], expanded=1)
-    provenance(selected_info["sources"] | {"Configuración del índice": index["configuration_source"],
-                                           "ContactPlan del índice": index["contact_plan"]})
+        st.json(config["parameters"], expanded=1)
+    provenance(selected_info["sources"])
 
 
 def contact_differences(plans):
@@ -288,13 +269,7 @@ def contacts(selected):
 
 
 def family_view(scenario, family):
-    info = available(cached_campaign, scenario)
-    if info and info["warnings"]:
-        evidence_notice("Verificación histórica incompleta", " · ".join(info["warnings"]))
-    if info and not {"documental", "científica"} <= info["historical"].keys():
-        st.info("La publicación requiere un cierre documental y un contraste científico archivados.")
-        return None
-    return available(cached_family, scenario, family) if info else None
+    return available(cached_family, scenario, family)
 
 
 def e1(scenario):
@@ -404,19 +379,15 @@ def recovery_chart(points, windows, focus):
                     customdata=[[r["contacto"], r["inicio_s"], r["fin_s"], r["tasa_bps"]] for r in windows],
                     hovertemplate="%{customdata[0]}<br>%{customdata[1]:,.3f}–%{customdata[2]:,.3f} s"
                                   "<br>%{customdata[3]:,} bit/s<extra></extra>")
-    order = ["Generación", *[label for label, _ in TRACE_MILESTONES.values()],
-             "Fin de ejecución", "Cierre observado", "Horizonte configurado"]
-    order.insert(order.index("Persistencia en Tierra"), "Reintento / envío de reparación")
-    for group, label, symbol, color in (
-        ({"Traza"}, "Registro de traza", "circle", "#007B74"),
-        ({"Manifiesto", "Inferencia", "Reconstrucción"}, "Manifiesto / reconstrucción", "diamond-open", "#934522"),
+    order = ["Generación", *MILESTONES.values(), "Fin de ejecución", "Horizonte configurado"]
+    for origin, symbol, color in (
+        ("Manifiesto", "diamond", "#007B74"), ("Reconstrucción", "diamond-open", "#934522"),
     ):
-        series = [p for p in points if p["origen"] in group and p["tiempo_s"] is not None]
+        series = [p for p in points if p["origen"] == origin and p["tiempo_s"] is not None]
         if series:
-            fig.add_scatter(name=label, x=[p["tiempo_s"] for p in series], y=[p["hito"] for p in series],
-                            customdata=[[p["origen"], p["registro"] or ""] for p in series],
+            fig.add_scatter(name=origin, x=[p["tiempo_s"] for p in series], y=[p["hito"] for p in series],
                             mode="markers", marker=dict(size=10, symbol=symbol, color=color),
-                            hovertemplate="%{y}<br>%{x:,.6f} s<br>%{customdata[0]} %{customdata[1]}<extra></extra>")
+                            hovertemplate="%{y}<br>%{x:,.6f} s<extra>%{fullData.name}</extra>")
     categories = links + [name for name in order if any(p["hito"] == name for p in points)]
     fig.update_yaxes(tickvals=categories, categoryorder="array", categoryarray=categories, autorange="reversed")
     fig.update_layout(barmode="overlay", dragmode="zoom")
@@ -428,51 +399,13 @@ def recovery_chart(points, windows, focus):
 def ack_panel(scenario, treatment, episode, sources):
     evidence = episode.get("ack")
     if evidence is None:
-        return None
-    with st.expander("Trazabilidad del ACK", expanded=True):
-        st.write(f"Evento dirigido · `{episode['event_id']}`")
-        receipts = evidence["receipts"]
-        if episode["warning"]:
-            st.write("La traza no pudo cotejarse. Solo están disponibles las métricas publicadas del episodio.")
-        elif not receipts:
-            st.markdown("**Sin confirmación en Marte registrada para el evento.**")
-            if evidence["ingests"]:
-                st.write("La traza sí registra persistencia en Tierra para ese mismo evento.")
-            else:
-                st.write("La traza tampoco registra persistencia en Tierra para ese evento.")
-        selected = None
-        ingests = evidence["ingests"]
-        if receipts:
-            by_index = {row["índice_traza"]: row for row in receipts}
-            labels = {index: f"#{index} · {row['ingest_kind'] or 'Ingesta sin vínculo individual'} · "
-                             f"{fmt(row['tiempo_s'], 6)} s sim." for index, row in by_index.items()}
-            choice = st.selectbox("Registro de recepción en Marte", list(by_index), key=f"ack-{scenario}-{treatment}",
-                                  format_func=labels.get)
-            selected = by_index[choice]
-            if selected["ack_id"]:
-                st.code(selected["ack_id"], language=None)
-            match = selected["ingest_trace_index"]
-            if match is not None:
-                st.write(f"Vínculo reconstruido por identidad · {selected['ingest_kind']}, ingesta #{match}.")
-                ingests = [row for row in ingests if row["índice_traza"] == match]
-            else:
-                st.write("El identificador del evento vincula las observaciones. La ingesta de este ACK es ambigua.")
-        rows = ingests + ([selected] if selected else [])
-        if rows:
-            table([row | {"tratamiento": treatment, "origen_por_métrica": {
-                "ingest_trace_index": "Reconstrucción" if row.get("ingest_trace_index") is not None else "Sin evidencia",
-            }} for row in rows], ACK_COLUMNS,
-                  export=("e3-ack-registros", "e3", {scenario: sources}))
-        st.markdown("**Bytes de ACK por enlace · total del episodio**")
-        st.caption("Los valores provienen del manifiesto y abarcan todos los ACK del episodio, con independencia de la recepción seleccionada.")
-        byte_rows = [{"hito": link, "bytes_ack": evidence[key], "tratamiento": treatment}
-                     for link, key in (("Tierra → Relé", "bytes_earth_relay"), ("Relé → Marte", "bytes_relay_mars"))]
-        table(byte_rows, {"hito": "Enlace", "bytes_ack": "Bytes del episodio (B)"},
+        return
+    with st.expander("ACK · Bytes por enlace"):
+        st.caption("Totales publicados del episodio. La vista académica no reconstruye ACK individuales.")
+        rows = [{"hito": link, "bytes_ack": evidence[key], "tratamiento": treatment}
+                for link, key in (("Tierra → Relé", "bytes_earth_relay"), ("Relé → Marte", "bytes_relay_mars"))]
+        table(rows, {"hito": "Enlace", "bytes_ack": "Bytes del episodio (B)"},
               export=("e3-ack-bytes", "e3", {scenario: sources}))
-        st.caption("La traza científica omite la emisión del ApplicationAck y los registros completos de transmisión "
-                   "por salto. El manifiesto suma bytes del episodio. Los identificadores de transmisión y las "
-                   "ventanas de cada ACK quedan indeterminados.")
-        return selected
 
 
 def e3(scenario):
@@ -487,15 +420,13 @@ def e3(scenario):
     points = [p | {"tratamiento": selected} for p in episode["context"] + episode["timeline"]]
     points.sort(key=lambda p: (p["tiempo_s"] is None, p["tiempo_s"] or 0))
     plan = available(cached_plan, scenario)
-    sources = data["sources"] | (plan["sources"] if plan else {})
-    st.caption("Verificación histórica · Cierre documental y contraste científico archivados.")
-    st.caption("Comprobación local · Manifiesto cotejado. " +
-               ("Traza sin verificar." if episode["warning"] else "Huella canónica de la traza cotejada."))
+    sources = data["sources"] | ({"Ventanas planificadas": plan["sources"]} if plan else {})
+    st.caption("Instantes y estado publicados en el manifiesto del tratamiento.")
     st.subheader(episode["status"])
-    if episode.get("warning"):
-        evidence_notice("Traza no disponible o no verificada", episode["warning"])
     if episode.get("event_id"):
         st.caption(f"Política {row['política'].lower()} · Secuencia {episode['sequence']} · Evento {episode['event_id']}")
+        if episode["trigger"]:
+            st.caption(f"Disparador publicado · {episode['trigger']}")
         st.write(f"**Envíos del evento dirigido (manifiesto)** · Reintentos del emisor "
                  f"{fmt(episode['sender_retries'])} · Reparaciones del receptor {fmt(episode['receiver_repairs'])}. "
                  f"**Reintentos de toda la corrida** · {fmt(row['reintentos'])}.")
@@ -514,21 +445,15 @@ def e3(scenario):
     missing = [p["hito"] for p in points if p["origen"] == "Sin evidencia"]
     if missing:
         st.caption("Sin instante respaldado · " + " · ".join(missing))
-    if any(p["origen"] == "Inferencia" for p in points):
-        st.caption("El manifiesto sitúa la detección en la primera persistencia de una secuencia posterior "
-                   "mientras el evento dirigido sigue ausente.")
-    if episode["warning"]:
-        st.caption("Los instantes publicados pueden consultarse en el manifiesto. La traza no se pudo comprobar.")
     last_return = max((r["fin_s"] for r in windows if r["enlace"] == "Relé → Marte"), default=None)
     persistence = next((p["tiempo_s"] for p in episode["timeline"] if p["hito"] == "Persistencia en Tierra"), None)
     if last_return is not None and persistence is not None and persistence > last_return:
         st.info(f"La persistencia en Tierra ocurrió {fmt(persistence - last_return, 3)} s después del último "
                 "cierre planificado Relé → Marte. Ese orden describe el calendario. Para verificar un ACK "
                 "hay que seguir sus registros por ambos saltos de retorno.")
-    table(points, {"hito": "Hito", "tiempo_s": "Tiempo simulado (s)", "origen": "Origen",
-                   "registro": "Tipo de registro", "índice_traza": "Índice de traza"},
+    table(points, {"hito": "Hito", "tiempo_s": "Tiempo simulado (s)", "origen": "Origen"},
           export=("e3-cronología", "e3", {scenario: sources}))
-    ack_selection = ack_panel(scenario, selected, episode, sources)
+    ack_panel(scenario, selected, episode, data["sources"])
     st.subheader("Resultados por tratamiento")
     table([r | {"estado": r["recuperación"]["status"]} for r in rows],
           {"tratamiento": "Tratamiento", "política": "Política", "estado": "Estado"} | E3_METRICS,
@@ -536,76 +461,7 @@ def e3(scenario):
     st.caption(RULES["e3"])
     provenance(sources, {"escenario": scenario, "experimento": "e3", "tratamiento": selected,
                          "métricas": ["Tiempo simulado", "Ventanas planificadas"], "unidad": "s",
-                         "ventanas": bool(windows), "intervalo": focus,
-                         "consulta_ack_complementaria": ack_selection,
-                         "traza_comprobada": not bool(episode["warning"])})
-
-
-def sensitivity(scenario):
-    family = "e3_sensitivity"
-    hero("E3 · Sensibilidad", "Contrastá los instantes y el costo de recuperación por secuencia y política.", scenario)
-    info = available(cached_campaign, scenario)
-    if info is None:
-        return
-    if not any(entry["experiment_id"] == family for entry in info["index"]["entries"]):
-        with st.container(border=True):
-            st.subheader("Sensibilidad E3 sin publicación")
-            st.write(f"El índice de {scenario} no registra tratamientos de sensibilidad E3. "
-                     "La vista E3 · Recuperación mantiene disponibles los tratamientos publicados.")
-            st.write("Seleccioná **Alessi** en la barra lateral para explorar las secuencias y políticas publicadas.")
-        return
-    data = family_view(scenario, family)
-    if data is None:
-        return
-    rows = sensitivity_rows(data["rows"])
-    sequences = sorted({r["secuencia"] for r in rows if r["secuencia"] is not None})
-    selected = st.multiselect("Secuencias", sequences, default=sequences)
-    rows = [r for r in rows if r["secuencia"] in selected or r["secuencia"] is None]
-    times = {key: f"{value[0]} (s sim.)" for key, value in TRACE_MILESTONES.items()}
-    fields = {"tratamiento": "Tratamiento", "secuencia": "Secuencia", "política": "Política",
-              "activada": "Pérdida activada", **times, "bytes_red": "Bytes de recuperación (B)", "estado": "Estado"}
-    if not rows:
-        st.info("Seleccioná al menos una secuencia.")
-        return
-    if any(row["recuperación"]["warning"] for row in data["rows"]):
-        st.warning("Hay trazas sin verificar en esta consulta. Los tiempos de esta vista proceden del manifiesto.")
-    st.subheader("Instantes absolutos y bytes por tratamiento")
-    st.caption("Cada instante se expresa en segundos simulados desde t = 0.")
-    metric = st.selectbox("Métrica del gráfico", list(times) + ["bytes_red"], format_func=fields.get,
-                          index=list(times).index("earth_recovered_at_sim"))
-    fig = figure(y=fields[metric], x="Secuencia dirigida", height=330)
-    for policy, color in zip(("Emisor", "Receptor"), PALETTE):
-        group = [r for r in rows if r["política"] == policy and r[metric] is not None and r["secuencia"] is not None]
-        if group:
-            fig.add_bar(name=policy, x=[str(r["secuencia"]) for r in group], y=[r[metric] for r in group],
-                        marker_color=color, hovertemplate="Secuencia %{x}<br>%{y:,.3~f}<extra>%{fullData.name}</extra>")
-    fig.update_xaxes(type="category")
-    if fig.data:
-        chart(fig, key="sensibilidad")
-    else:
-        st.info("La métrica seleccionada no tiene valores publicados para este filtro.")
-    table(rows, fields, export=("sensibilidad-e3", family, {scenario: data["sources"]}))
-    st.subheader("Deltas entre políticas por secuencia")
-    st.caption("Δ = instante con receptor − instante con emisor. Los deltas se expresan en segundos. "
-               "Un valor negativo indica un hito más temprano bajo receptor.")
-    deltas = []
-    for sequence in selected:
-        paired = {r["política"]: r for r in rows if r["secuencia"] == sequence}
-        if not {"Emisor", "Receptor"} <= paired.keys():
-            continue
-        a, b = paired["Emisor"], paired["Receptor"]
-        refs = {r["tratamiento"]: references(data["sources"], r) for r in (a, b)}
-        deltas.append({"secuencia": sequence, "tratamiento": f"{a['tratamiento']} / {b['tratamiento']}",
-                       "fuentes_relacionadas": refs, **{
-                           key: b[key] - a[key] if None not in (a[key], b[key]) else None for key in times}})
-    delta_columns = {key: f"Δ {value[0]} (s)" for key, value in TRACE_MILESTONES.items()}
-    table(deltas, {"secuencia": "Secuencia", **delta_columns},
-          export=("sensibilidad-deltas", family, {scenario: data["sources"]}),
-          column_config={label: st.column_config.NumberColumn(label, format="%+.6f")
-                         for label in delta_columns.values()})
-    provenance(data["sources"], {"escenario": scenario, "experimento": family, "secuencias": selected,
-                                 "tratamientos": [r["tratamiento"] for r in rows], "métrica": fields[metric],
-                                 "unidad": unit(metric)})
+                         "ventanas": bool(windows), "intervalo": focus})
 
 
 def compare():
@@ -710,4 +566,4 @@ with st.sidebar:
 if page == PAGES[5]:
     compare()
 else:
-    {PAGES[0]: summary, PAGES[1]: contacts, PAGES[2]: e1, PAGES[3]: e2, PAGES[4]: e3, PAGES[6]: sensitivity}[page](scenario)
+    {PAGES[0]: summary, PAGES[1]: contacts, PAGES[2]: e1, PAGES[3]: e2, PAGES[4]: e3}[page](scenario)

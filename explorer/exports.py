@@ -28,22 +28,15 @@ def unit(key):
 
 
 def references(sources, row):
-    publication = sources.get("Publicación", {})
     manifest = sources.get("Manifiesto embebido", {})
     identities = {item["label"]: item for item in sources.get("Tratamientos", [])}
     identity = identities.get(row.get("tratamiento"), {})
-    if row.get("origen") == "Traza":
-        path, digest = identity.get("traza"), identity.get("sha256_traza_canónica_archivado")
-        hash_scope = "flujo descomprimido"
-    else:
-        artifact = publication or sources.get("ContactPlan congelado") or sources.get("Índice final", {})
-        path, digest = artifact.get("ruta"), artifact.get("sha256_archivado", artifact.get("sha256"))
-        hash_scope = "archivo"
+    artifact = sources.get("Fuente consultada", {})
     configuration = sources.get("Configuración congelada", {})
     return {
         "campaña_id": manifest.get("campaign_id"), "campaña_identidad": manifest.get("campaign_identity"),
         "configuración_id": identity.get("configuration_hash", configuration.get("sha256")),
-        "fuente": path, "sha256": digest, "alcance_sha256": hash_scope,
+        "fuente": artifact.get("ruta"), "sha256": artifact.get("sha256"), "alcance_sha256": "archivo",
     }
 
 
