@@ -1,0 +1,26 @@
+{
+  "schema_version": 2,
+  "seed": 1,
+  "scenario": {
+    "id": "ejemplo-alessi-e1",
+    "horizon_seconds": 86400,
+    "contact_plan_file": "../contact-plans/alessi-baseline.json",
+    "description": "Ejemplo operativo E1 con seis eventos por tratamiento."
+  },
+  "experiments": {
+    "e1": {
+      "event_count": 6,
+      "event_interval_seconds": 1,
+      "sender_ack_timeout_seconds": 89760,
+      "batch_sizes": [
+        2,
+        3
+      ],
+      "start_time_sim": 0,
+      "individual_syncunit_bytes": 4096,
+      "workload_id": "ejemplo-alessi-e1",
+      "event_type": "ejemplo.telemetria",
+      "flow": "ejemplo.alessi.e1"
+    }
+  }
+}
