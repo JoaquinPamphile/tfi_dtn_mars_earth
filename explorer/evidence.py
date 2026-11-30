@@ -49,8 +49,9 @@ def read_small(path):
 
 def rc1_campaign(directory, catalog):
     release, revision = catalog["release"], catalog["source_revision"]
-    check((directory / "release.txt").read_text(encoding="utf-8").splitlines() == [release, revision],
-          "La release local no corresponde a Alessi RC1")
+    inventory, inventory_source = read_small(directory / "validation/rc1-inventory.json")
+    check((inventory["release_tag"], inventory["source_revision_required"], inventory["integrity_ok"])
+          == (release, revision, True), "El inventario no corresponde a Alessi RC1")
     families, parameters = {}, {}
     for family, identity in catalog["campaigns"].items():
         relative = f"official/{family}/{identity}.json"
@@ -81,7 +82,7 @@ def rc1_campaign(directory, catalog):
         "summary": {"description": scenario["description"], "horizon": scenario["horizon_seconds"],
                     "seed": first["seed"], "event_interval": 1 / first["workload"]["rate_events_per_second"],
                     "parameters": parameters},
-        "sources": {"Release histórica": release, "Revisión fuente": revision,
+        "sources": {"Release histórica": release, "Revisión fuente": revision, "Inventario RC1": inventory_source,
                     **{family.upper(): data["sources"] for family, data in families.items()}},
     }
 
@@ -91,7 +92,7 @@ def campaign(root, scenario):
     directory = root / catalog["directory"]
     if scenario == "Alessi":
         return rc1_campaign(directory, catalog)
-    document, index_source = read_small(directory / "publicacion/bank-index.json")
+    document, index_source = read_small(directory / "bank-index.json")
     index = validate_bank_run_index(document)
     configuration = index["configuration"]
     check(configuration["scenario"]["id"] == catalog["scenario_id"], "Escenario ORBIT-A incompatible")

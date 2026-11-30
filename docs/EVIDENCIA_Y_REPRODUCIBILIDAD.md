@@ -34,16 +34,21 @@ El cotejo usa comparación decimal exacta en su alcance declarado y distingue `P
 | Capa | Contenido |
 | --- | --- |
 | Git · `evidence/` | Paquetes y manifiestos oficiales RC1, proyecciones e índice ORBIT-A, entradas congeladas, procedencia y controles compactos. |
-| `workspace/` | Área local ignorada para ejecutar, guardar publicaciones y montar el paquete compacto de análisis. |
-| `D:\PROYECTOS\TFI-DTN\resultados-rc1-orbita\` | Carpeta local de consulta consolidada. Reúne paquetes RC1, publicación primaria ORBIT-A, trazas, controles y figuras del TFI. La autoridad de cada archivo proviene de la publicación y su procedencia. |
+| `workspace/` | Área local ignorada para ejecutar, guardar publicaciones y conservar el paquete de preservación y reproducción. |
+
+**Organización local utilizada en el entorno de trabajo del TFI**
+
+| Ruta local | Función |
+| --- | --- |
+| `D:\PROYECTOS\TFI-DTN\resultados-rc1-orbita\` | Consulta consolidada de paquetes RC1, publicación primaria ORBIT-A, trazas, controles y figuras. La autoridad de cada archivo proviene de la publicación y su procedencia. |
 | `D:\PROYECTOS\TFI-DTN\backup\` | Destino oficial de respaldos. El respaldo científico conserva `compact/`, `raw/` y su registro de verificación. |
 
 Los tres [brutos ORBIT-A](../evidence/orbit-a/RAW_ARTIFACTS.md) se distribuyen fuera de Git. Para auditar la publicación completa con el verificador del banco, montá un directorio de consulta con el índice final y los tres brutos juntos en solo lectura. Para revisar su integridad por separado, cotejá el SHA-256 de cada bruto con el registro acreditado.
 
 <a id="preparar-explorer"></a>
 
-## Preparar Explorer desde un clon
+## Explorer desde un clon
 
-Obtené una copia verificada del paquete compacto del TFI. El montaje predeterminado espera su contenido en `workspace/final-scientific-evidence/`, con los subdirectorios `alessi-rc1/` y `orbit-a/`. Podés obtenerlo del directorio `compact/` del respaldo, o indicar otro directorio con la misma estructura mediante `DTN_EVIDENCE_DIR`. Conservá su `manifest.json`, las sumas de verificación y la estructura original. El índice que consume Explorer está en `orbit-a/publicacion/bank-index.json` dentro de ese paquete.
+La [evidencia compacta versionada](../evidence/README.md) es suficiente para arrancar [Explorer](../explorer/README.md) desde un clon. Compose monta `evidence/` en modo de solo lectura.
 
-Los brutos externos se usan para la auditoría completa. El montaje de [Explorer](../explorer/README.md) y la lectura de las figuras académicas usan el paquete compacto.
+El paquete científico de `workspace/final-scientific-evidence/` conserva su manifiesto, sumas y estructura para preservación, verificación y reproducción de figuras. Los brutos externos permiten auditar la publicación primaria completa de ORBIT-A.

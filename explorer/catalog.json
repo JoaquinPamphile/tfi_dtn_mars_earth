@@ -1,6 +1,6 @@
 {
   "Alessi": {
-    "directory": "alessi-rc1",
+    "directory": ".",
     "scenario_id": "research-alessi-baseline",
     "release": "v1.0.0-rc1",
     "source_revision": "86597493672d2ebd445993999e1940b5471222b2",

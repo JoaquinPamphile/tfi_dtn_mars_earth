@@ -1,4 +1,4 @@
-# Explorador experimental DTN-native V2
+# Explorador experimental DTN-native
 
 ## Arranque
 
@@ -8,13 +8,13 @@ Desde la raíz del repositorio, con Docker Desktop iniciado, ejecutá el comando
 docker compose -f docker-compose.explorer.yml up --build --wait explorer
 ```
 
-Abrí [http://localhost:8501](http://localhost:8501) y elegí **Alessi** u **ORBIT-A** en la barra lateral. Compose monta `workspace/final-scientific-evidence/` en `/evidence` en modo de solo lectura.
+Abrí [http://localhost:8501](http://localhost:8501) y elegí **Alessi** u **ORBIT-A** en la barra lateral. Compose monta la [evidencia compacta del repositorio](../evidence/README.md) desde `evidence/` en `/evidence` en modo de solo lectura.
 
 ## Evidencia
 
 El [catálogo](catalog.json) fija los directorios, las identidades de escenario y los UUID de campaña admitidos. Cada escenario tiene **20 tratamientos académicos** (4 de E1, 12 de E2 y 4 de E3).
 
-**Alessi RC1.** Bajo `alessi-rc1/`, Explorer lee `release.txt`, los paquetes oficiales `official/<familia>/<UUID>.json` y sus manifiestos `manifests/<UUID>.json`. El ContactPlan proviene de la especificación científica RC1.
+**Alessi RC1.** Explorer lee los paquetes oficiales `official/<familia>/<UUID>.json`, sus manifiestos `manifests/<UUID>.json` y la identidad de la release en `validation/rc1-inventory.json`. El ContactPlan proviene de la especificación científica RC1.
 
 | Protocolo | UUID de campaña |
 | --- | --- |
@@ -22,7 +22,7 @@ El [catálogo](catalog.json) fija los directorios, las identidades de escenario 
 | E2 | `d66bf23b-6392-5e01-b9c5-c0531c098d9d` |
 | E3 | `b0228a7c-cd9a-515a-b799-96aaed75841a` |
 
-**ORBIT-A.** Bajo `orbit-a/`, Explorer lee la campaña final `orbit-a-scientific` mediante `publicacion/bank-index.json`, `index-closure.json`, `bank-index-verification.json` y las proyecciones `science-e1.json`, `science-e2.json` y `science-e3.json`. El plan `cpd-orbit-a-fcp-rx-e847f046` y su configuración congelada se leen desde `inputs/contact-plan.json` e `inputs/bank-v2.json`.
+**ORBIT-A.** Bajo `orbit-a/`, Explorer lee la campaña final `orbit-a-scientific` mediante `bank-index.json`, `index-closure.json`, `bank-index-verification.json` y las proyecciones `science-e1.json`, `science-e2.json` y `science-e3.json`. El plan `cpd-orbit-a-fcp-rx-e847f046` y su configuración congelada se leen desde `inputs/contact-plan.json` e `inputs/bank-v2.json`.
 
 ## Vistas académicas
 
