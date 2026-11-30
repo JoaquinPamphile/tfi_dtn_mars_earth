@@ -1,0 +1,22 @@
+name: dtn-v2-explorer
+services:
+  explorer:
+    build:
+      context: .
+      dockerfile: explorer/Dockerfile
+    ports:
+      - "127.0.0.1:8501:8501"
+    environment:
+      DTN_EVIDENCE_ROOT: /evidence
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8501/_stcore/health', timeout=2).close()"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - type: bind
+        source: ${DTN_EVIDENCE_DIR:-./workspace/runs/alessi-orbit-a-integral-20261122}
+        target: /evidence
+        read_only: true
+        bind:
+          create_host_path: false

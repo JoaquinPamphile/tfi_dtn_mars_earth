@@ -1,0 +1,12 @@
+{
+  "Alessi": {
+    "directory": "alessi",
+    "gate": "rc1-gate.json",
+    "scope": "Equivalencia con RC1 y cuerpos V2 archivados"
+  },
+  "ORBIT-A": {
+    "directory": "orbit-a",
+    "gate": "pilot-differential.json",
+    "scope": "Contraste E2 con 12 pilotos"
+  }
+}

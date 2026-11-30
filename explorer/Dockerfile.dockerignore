@@ -1,0 +1,11 @@
+**
+!backend
+!backend/**
+backend/tests/
+**/__pycache__/
+!explorer
+!explorer/*.py
+!explorer/catalog.json
+!explorer/requirements.txt
+!explorer/.streamlit
+!explorer/.streamlit/config.toml
