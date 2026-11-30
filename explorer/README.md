@@ -1,65 +1,63 @@
 # Explorador experimental DTN-native V2
 
-Abrí una terminal en la raíz del repositorio con Docker Desktop iniciado.
+## Arranque
+
+Desde la raíz del repositorio, con Docker Desktop iniciado, ejecutá el comando de Compose.
 
 ```powershell
 docker compose -f docker-compose.explorer.yml up --build --wait explorer
 ```
 
-Abrí [http://localhost:8501](http://localhost:8501). Elegí **Alessi** u **ORBIT-A** en la barra lateral. Para comparar ventanas, activá **Superponer ambos planes** en ContactPlans. Para comparar tratamientos alineados, usá **Comparar** y elegí el protocolo.
+Abrí [http://localhost:8501](http://localhost:8501) y elegí **Alessi** u **ORBIT-A** en la barra lateral. Compose monta `workspace/final-scientific-evidence/` en `/evidence` en modo de solo lectura.
 
-`--wait` espera a que el servicio web responda. La disponibilidad de los artefactos se comprueba al abrir cada vista.
+## Evidencia
 
-En **E3 · Recuperación**, elegí A–D. La escala común muestra los cuatro enlaces, los hitos del evento dirigido y el horizonte configurado. Podés ocultar las ventanas o acercar el intervalo al episodio. El **fin de ejecución** proviene de la métrica `time_sim` y puede preceder al horizonte. Las marcas llenas corresponden a registros de traza y las abiertas a valores de manifiesto o reconstrucciones. Los hitos sin instante respaldado figuran en la tabla sin posición temporal. El gráfico muestra ventanas planificadas. El orden relativo entre un hito y una ventana describe el calendario y la verificación de un ACK requiere los registros de retorno correspondientes.
+El [catálogo](catalog.json) fija los directorios, las identidades de escenario y los UUID de campaña admitidos. Cada escenario tiene **20 tratamientos académicos** (4 de E1, 12 de E2 y 4 de E3).
 
-### Trazabilidad del ACK
+**Alessi RC1.** Bajo `alessi-rc1/`, Explorer lee `release.txt`, los paquetes oficiales `official/<familia>/<UUID>.json` y sus manifiestos `manifests/<UUID>.json`. El ContactPlan proviene de la especificación científica RC1.
 
-El panel de E3 usa el `event_id` dirigido para localizar ingestas de Tierra y registros `MARS_EVENT_CONFIRMED`. Este último registra la aplicación del ACK en Marte con `ack_id` y la identidad de su SyncUnit. La traza también emite `CONFIRMED` para el mismo hecho. El panel cuenta solamente `MARS_EVENT_CONFIRMED` y permite elegir entre recepciones distintas, como en Alessi B.
+| Protocolo | UUID de campaña |
+| --- | --- |
+| E1 | `efe47dd9-61f4-50d5-a2ba-11144c800493` |
+| E2 | `d66bf23b-6392-5e01-b9c5-c0531c098d9d` |
+| E3 | `b0228a7c-cd9a-515a-b799-96aaed75841a` |
 
-En estrategia Individual, cuando la identidad nativa del ACK coincide exactamente con una única ingesta registrada, el panel identifica ese vínculo como reconstruido. La traza científica omite `APPLICATION_ACK_GENERATED` y los registros de transmisión completa con sus `transmission_id` y `contact_id`. Por eso quedan indeterminados los instantes de transmisión y las ventanas de cada ACK. Los bytes por salto son sumas publicadas del episodio, separadas de los registros individuales. Por ejemplo, ORBIT-A D tiene 323 B contabilizados en Tierra → Relé y 0 B en Relé → Marte, con persistencia terrestre observada y sin confirmación registrada para el evento.
+**ORBIT-A.** Bajo `orbit-a/`, Explorer lee la campaña final `orbit-a-scientific` mediante `publicacion/bank-index.json`, `index-closure.json`, `bank-index-verification.json` y las proyecciones `science-e1.json`, `science-e2.json` y `science-e3.json`. El plan `cpd-orbit-a-fcp-rx-e847f046` y su configuración congelada se leen desde `inputs/contact-plan.json` e `inputs/bank-v2.json`.
 
-El selector de Alessi B distingue la ingesta de persistencia de la ingesta duplicada. Los reintentos de toda la corrida incluyen eventos ajenos al episodio. El bloque del evento dirigido muestra por separado los reintentos del emisor y los envíos de reparación del receptor publicados por el manifiesto.
+## Vistas académicas
 
-### Lectura de resultados
+- **Resumen** muestra la identidad del escenario, los protocolos disponibles, sus tratamientos y la procedencia.
+- **ContactPlans** muestra 32 contactos dirigidos de Alessi y 16 de ORBIT-A. Activá **Superponer ambos planes** para comparar las ventanas por enlace.
+- **E1 · Agrupamiento** compara estrategias por SyncUnits creadas, tráfico de aplicación, frescura en Tierra (p50 y p95), persistencia, confirmación e instante simulado de convergencia. El ahorro de bytes usa la estrategia Individual del mismo escenario como referencia.
+- **E2 · Carga** muestra persistencia y confirmación respecto de los eventos generados, además del desglose de pendientes. La fracción relaciona el volumen nominal con estrategia Individual y la capacidad nominal de referencia Marte → Relé. Una misma fracción puede representar cantidades absolutas distintas entre planes.
+- **E3 · Recuperación** muestra, cuando están publicados, la pérdida, la detección del hueco, el disparador, la persistencia recuperada en Tierra, la confirmación en Marte y el estado final. Separa los reintentos de toda la corrida de los envíos del episodio y muestra los bytes de ACK por enlace. La generación determinista se etiqueta como reconstrucción. El fin de ejecución y el horizonte configurado se distinguen en la cronología.
+- **Comparar** alinea E1 por estrategia, E2 por fracción y estrategia, y E3 por tratamiento.
 
-**E3 · Sensibilidad** usa el manifiesto propio de la sensibilidad de Alessi. Filtrá las secuencias y compará ambas políticas. Las diferencias son receptor menos emisor en segundos. Los bytes corresponden al tráfico de recuperación contabilizado por episodio. ORBIT-A muestra el estado sin publicación para esta familia.
+### Cómo leer G, P y C
 
-En **E1** el ahorro relativo usa los bytes de red del brazo Individual del mismo escenario como referencia. En **E2**, **Desglose de B** separa M, los eventos sin persistencia terrestre, de U, los persistidos en Tierra cuya confirmación Marte aún desconoce. En **ContactPlans**, la tabla compacta puede ampliarse horizontalmente y mantiene fijos el escenario y el enlace. El CSV conserva todas las columnas.
-El servicio solo se publica en la interfaz local. Monta la publicación integral de `workspace/runs/alessi-orbit-a-integral-20261122` como solo lectura. Si moviste la publicación a otro directorio, establecé `DTN_EVIDENCE_DIR` en la terminal antes de iniciar Compose. Ese directorio debe contener `inputs/`, `alessi/` y `orbit-a/` con la estructura archivada.
+| Símbolo | Significado al cierre |
+| --- | --- |
+| G | Eventos generados |
+| P | Eventos únicos persistidos en Tierra |
+| C | Eventos cuya confirmación conoce Marte |
+| M = G − P | Eventos sin persistencia en Tierra |
+| U = P − C | Eventos persistidos en Tierra cuya confirmación Marte aún desconoce |
+| B = G − C = M + U | Eventos pendientes de confirmación en Marte |
+
+**Tierra posee ≠ Marte conoce.** P/G y C/G expresan ambas proporciones sobre el mismo total G.
+
+## Procedencia y alcance
+
+Las tablas exportables incluyen un CSV con un registro por valor y su unidad cuando corresponde. El CSV identifica el escenario, el protocolo y, cuando aplica, la campaña, el tratamiento y su configuración. Incluye la ruta en el contenedor y el SHA-256 del archivo compacto consultado. Las diferencias entre escenarios incluyen ambas referencias. Para acompañar un PNG del gráfico, descargá la ficha JSON de **Procedencia y huellas**.
+
+Explorer analiza y visualiza resultados archivados con acceso de solo lectura. Los manifiestos siguen siendo la fuente científica. La ejecución de campañas, la implementación de BPv7, LTP o CGR y la inferencia estadística quedan fuera de su alcance. Las comparaciones son deterministas y corresponden a las condiciones archivadas de cada escenario.
+
+## Validación
+
+Con el servicio iniciado, ejecutá la suite de **9 tests**.
 
 ```powershell
 docker compose -f docker-compose.explorer.yml exec -T explorer python -m unittest -v test_explorer
-docker compose -f docker-compose.explorer.yml down
 ```
 
-## De dónde salen los datos
-
-La configuración de trabajo de Alessi está en `configs/experiments/alessi-bank-v2.json` y su plan en `configs/contact-plans/alessi-baseline.json`. La aplicación usa las copias congeladas enlazadas por cada índice integral. El índice de Alessi remite a `inputs/alessi/configs/` y el de ORBIT-A a `inputs/orbit-a/`, donde se encuentran `bank-v2.json` y `contact-plan.json`.
-
-| Evidencia | Lectura del explorador |
-| --- | --- |
-| `publicacion/bank-index.json` y cierre archivado | Valida el esquema del índice con el lector V2 y coteja la identidad, la completitud y el inventario documental con los informes archivados. |
-| Configuración y ContactPlan congelados | Coteja el SHA-256 con el índice y reutiliza el lector y las huellas del plan del banco. |
-| `publicacion/e1.json`, `e2.json`, `e3.json` | Lee el encabezado hasta `run_results`, coteja su manifiesto con `science-*.json` y lo cruza con las identidades de tratamiento del índice. Las métricas provienen del manifiesto publicado. |
-| Trazas gzip de E3 y sensibilidad | Lee la traza en flujo, comprueba la huella canónica descomprimida y busca hitos del evento dirigido. Incluye envíos de reintento y reparación, y conserva el cierre cuando aparece en la traza. La detección sin un `GAP_OBSERVED` correspondiente queda marcada como inferida. |
-
-La generación individual se toma de la traza cuando existe. Si la traza científica omite ese registro, el adaptador reutiliza el perfil determinista del manifiesto y presenta la reconstrucción solo cuando el identificador calculado coincide con el del episodio. La configuración del horizonte viene de la especificación de la corrida incluida en el manifiesto.
-
-Los datos derivados para la interfaz incluyen capacidad por ventana, P/G y C/G expresados en porcentaje, particiones de entrega y deltas. Los paneles de procedencia muestran rutas, identidades y huellas. La caché en memoria dura hasta diez minutos y se puede limpiar con **Volver a leer evidencia**.
-
-## Exportaciones y catálogo
-
-**Descargar CSV con procedencia** exporta las filas del filtro activo, en formato largo UTF‑8 y con una unidad por valor. Incluye escenario, identidad de campaña y de configuración cuando corresponden, experimento, tratamiento, origen y SHA-256. Las diferencias que combinan dos tratamientos o planes llevan las dos referencias en `fuentes_relacionadas`. Los hitos directos identifican la huella del flujo descomprimido. La cámara de Plotly exporta PNG en el navegador. Guardá junto al PNG la ficha JSON del panel **Procedencia y huellas**.
-
-La columna `origen` identifica el tipo de dato. Un vínculo reconstruido puede apuntar a una traza que aporta los registros usados para cotejarlo. Si una traza falta o su huella difiere, la vista muestra el error y conserva los tiempos publicados como datos del manifiesto.
-
-`catalog.json` registra las publicaciones admitidas y sus contrastes científicos. Para incorporar otra, agregá una entrada con directorio relativo y compuerta de verificación. La publicación debe conservar el contrato integral V2, el cierre documental, el contraste científico y las proyecciones auditadas. El adaptador obtiene del índice las familias y los tratamientos disponibles. Las vistas muestran las ausencias de cobertura y conservan vacías las métricas opcionales.
-
-## Alcance y validación
-
-- El adaptador trabaja con la estructura y formato de la publicación integral. La verificación histórica de los cuerpos completos se muestra con el SHA-256 archivado. La aplicación comprueba tamaños, encabezados, identidades y los archivos pequeños usados en cada vista.
-- El gráfico distingue el calendario planificado del fin de ejecución. La atribución de un ACK individual a una ventana requeriría incorporar sus registros de transporte.
-- Los paneles de E1 muestran frescura en Tierra y el instante absoluto de convergencia. E2 compara presión nominal relativa sobre el primer salto, con volúmenes absolutos diferentes. E3 separa persistencia de conocimiento del ACK en Marte.
-- Los resultados corresponden a las condiciones archivadas de cada campaña. Diferencias de calendario, duración y tasa pueden coexistir entre escenarios.
-
-La inspección de las cuatro trazas E3 B/D archivadas deja los saltos individuales y sus ventanas fuera de la trazabilidad demostrable. El panel de procedencia distingue la huella de la traza descomprimida del SHA-256 archivado de la publicación con el manifiesto.
+Para cerrar el servicio, ejecutá `docker compose -f docker-compose.explorer.yml down`.

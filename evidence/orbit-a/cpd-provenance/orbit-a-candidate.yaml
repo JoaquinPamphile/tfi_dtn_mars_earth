@@ -1,0 +1,66 @@
+# Candidato de integración TFI, derivado del ejemplo stint-demo-mars aportado.
+# Cambios: nombre del escenario y eliminación del nodo MRO (220).
+# Parámetros conservados del ejemplo; no constituye una validación de misión.
+name: orbit-a-candidate
+epoch: 2026-01-01T00:00:00Z
+duration-s: 86400
+step-s: 30.0
+
+bodies:
+  - name: Earth
+    parent: Sun
+    mu-km3-s2: 398600.435436
+    radius-km: 6378.137
+    rotation-period-h: 23.9344696
+    obliquity-deg: 0.0
+    mass-kg: 5.97219e24
+    # Elementos heliocéntricos conservados del ejemplo CPD.
+    elements: { sma-km: 149598480.0, eccentricity: 0.016700, inclination-deg: 0.0,
+                raan-deg: 0.0, arg-periapsis-deg: 103.022, mean-anomaly-deg: 357.4422,
+                orbit-period-s: 31558149.5 }
+  - name: Mars
+    parent: Sun
+    mu-km3-s2: 42828.375214
+    radius-km: 3389.5
+    rotation-period-h: 24.622962
+    obliquity-deg: 0.0
+    mass-kg: 6.4171e23
+    # Elementos heliocéntricos conservados del ejemplo CPD.
+    elements: { sma-km: 227944541.0, eccentricity: 0.093410, inclination-deg: 1.8476,
+                raan-deg: 49.483, arg-periapsis-deg: 286.689, mean-anomaly-deg: 19.1305,
+                orbit-period-s: 59353338.8 }
+
+nodes:
+  # Estación terrestre. Correspondencia prevista: EARTH.
+  - id: 210
+    name: DSN-Madrid
+    type: lander
+    central-body: Earth
+    latitude-deg: 40.234
+    longitude-deg: -4.253
+    altitude-m: -8129.0
+    max-interfaces: 1
+    constraints: { min-elevation-deg: 5.0 }
+    data-rate-bps: 1000000
+
+  # Único relé marciano. Correspondencia prevista: RELAY.
+  - id: 120
+    name: TGO
+    type: orbiter
+    central-body: Mars
+    elements: { sma-km: 3796.19, eccentricity: 0.0, inclination-deg: 74.0,
+                raan-deg: 0.0, arg-periapsis-deg: 0.0, true-anomaly-deg: 0.0 }
+    data-rate-bps: 4000000
+
+  # Nodo de superficie marciana. Correspondencia prevista: MARS.
+  - id: 21
+    name: Perseverance
+    type: lander
+    central-body: Mars
+    latitude-deg: 18.439
+    longitude-deg: 77.503
+    altitude-m: 2389.2
+    max-interfaces: 1
+    constraints: { min-elevation-deg: 5.0, max-range-km: 20000 }
+    data-rate-bps: 15000000
+

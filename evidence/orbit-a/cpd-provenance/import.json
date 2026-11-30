@@ -1,0 +1,15 @@
+{
+  "plan_path": "../native/plan.json",
+  "node_mapping": {
+    "21": "MARS",
+    "120": "RELAY",
+    "210": "EARTH"
+  },
+  "contact_plan_id": "cpd-orbit-a-fcp-rx-e847f046",
+  "cpd_revision": "e847f046d350dbf4cbbf4939282b740b279f2276",
+  "plan_artifact_ref": "workspace/runs/cpd-orbit-a-reproduccion-20261121-134542-646/native/plan.json",
+  "yaml_ref": "workspace/runs/cpd-orbit-a-reproduccion-20261121-134542-646/inputs/orbit-a-candidate.yaml",
+  "yaml_sha256": "55ef5b5a1d2604e1b1139579f522c4b98a8f9a87c20c2b66138a67d805a1e4a1",
+  "generation_declaration": "Docker CPD CLI validate y run; design=fcp, fidelity=geometric, reserve-rx=true, refine=true, min-run=300 s; slice y sep-deg omitidos. Orbit-A es una demostración.",
+  "audit_image_ref": "sha256:4a4e6e2cfa884ad1868960184a385a2aa2123d4251187e2243f22e88290e67ee"
+}

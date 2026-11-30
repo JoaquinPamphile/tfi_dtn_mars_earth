@@ -1,0 +1,389 @@
+{
+  "status": "verified",
+  "snapshots": [
+    {
+      "file": "bank-index-0000.json",
+      "sha256": "aa88e11de344ae839889b9c7ed55b3d236aed9530ea96f9c1cd109d6628beb54",
+      "state": "unclosed"
+    },
+    {
+      "file": "bank-index-0001.json",
+      "sha256": "764a5fd48e1b184c8dc40a7aefbf1bd967b08efa37f18da29f3d6a27059c4074",
+      "state": "unclosed"
+    },
+    {
+      "file": "bank-index-0002.json",
+      "sha256": "51fa38024a4cb3473f0649a7f4455d6cc945a4365aea3dfe8d1a1c18193b9bf4",
+      "state": "unclosed"
+    },
+    {
+      "file": "bank-index-0003.json",
+      "sha256": "9a66d854396b61b188ca5e64557be399c069619e74a8f127f8bff03fa13107f2",
+      "state": "unclosed"
+    },
+    {
+      "file": "bank-index.json",
+      "sha256": "9b227f2e2c53ef2fe818a379788d8b0fe2bdb9a51c2d5a4204260b676842db2b",
+      "state": "complete"
+    }
+  ],
+  "entries": [
+    {
+      "artifact": {
+        "relative_path": "e1.json",
+        "sha256": "6519b2a9aa4d88179600224392852e4ea4089c25cf9fa56827e31c18eccb6ef1",
+        "size_bytes": 164420524
+      },
+      "campaign_id": "e1-experiment-bank-v1",
+      "campaign_identity": "4e8a1c74-a5f3-5bcf-829c-7f702bf53fbd",
+      "campaign_status": "COMPLETED",
+      "execution_error": null,
+      "execution_status": "returned",
+      "experiment_id": "e1",
+      "index": 0,
+      "integrity_error": null,
+      "publication_error": null,
+      "publication_status": "published",
+      "runs": [
+        {
+          "configuration_hash": "0fafa8874f7f2f786b674eb660c2287df26bd5ad51e621aefcabea877897483c",
+          "dataset_fingerprint": "b2181c3a9d1cc74ceec7591d57041f94c11f2c4b0fd02ab31c7e5237d3cd2ff9",
+          "dataset_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "execution_identity": "a3abb562-2325-518a-a40c-ffa032f8bf7d",
+          "experiment_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "index": 0,
+          "label": "individual",
+          "terminal": {
+            "completed": true,
+            "engine_status": "COMPLETED",
+            "error_message": null,
+            "error_type": null
+          }
+        },
+        {
+          "configuration_hash": "6faeda6d99b264100a5cfce6b0ca443b8f8be20135d563a82bb080835a8d39ad",
+          "dataset_fingerprint": "b2181c3a9d1cc74ceec7591d57041f94c11f2c4b0fd02ab31c7e5237d3cd2ff9",
+          "dataset_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "execution_identity": "7ca5df1e-5083-508b-9d40-c1fa188da95e",
+          "experiment_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "index": 1,
+          "label": "fixed_batch_10",
+          "terminal": {
+            "completed": true,
+            "engine_status": "COMPLETED",
+            "error_message": null,
+            "error_type": null
+          }
+        },
+        {
+          "configuration_hash": "a282e2f1ddbce140749e669e0ff3c252217b81c7fca7998b45fa28048d617ce5",
+          "dataset_fingerprint": "b2181c3a9d1cc74ceec7591d57041f94c11f2c4b0fd02ab31c7e5237d3cd2ff9",
+          "dataset_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "execution_identity": "3f27524c-f248-5c09-8094-d4faba1f9e95",
+          "experiment_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "index": 2,
+          "label": "fixed_batch_25",
+          "terminal": {
+            "completed": true,
+            "engine_status": "COMPLETED",
+            "error_message": null,
+            "error_type": null
+          }
+        },
+        {
+          "configuration_hash": "97285e60670f19a4270cd24354af52bd8d87a02652bca869f1eda0a9cc8a7aa2",
+          "dataset_fingerprint": "b2181c3a9d1cc74ceec7591d57041f94c11f2c4b0fd02ab31c7e5237d3cd2ff9",
+          "dataset_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "execution_identity": "02ea2828-9b3e-5ed4-808f-d47c3c28adb5",
+          "experiment_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "index": 3,
+          "label": "fixed_batch_50",
+          "terminal": {
+            "completed": true,
+            "engine_status": "COMPLETED",
+            "error_message": null,
+            "error_type": null
+          }
+        }
+      ]
+    },
+    {
+      "artifact": {
+        "relative_path": "e2.json",
+        "sha256": "5fea1315e50a20add221a32b23ffbc2a05cb0d12e7c7773e3219c1f97efd0eb8",
+        "size_bytes": 37532160373
+      },
+      "campaign_id": "e2-experiment-bank-v1",
+      "campaign_identity": "c2ebf4fd-4ca8-521b-9116-3eb77d472aeb",
+      "campaign_status": "COMPLETED",
+      "execution_error": null,
+      "execution_status": "returned",
+      "experiment_id": "e2",
+      "index": 1,
+      "integrity_error": null,
+      "publication_error": null,
+      "publication_status": "published",
+      "runs": [
+        {
+          "configuration_hash": "9b978d2a48498d97201a353667a391fec5df2f71079c2c7563292ce4b33096a7",
+          "dataset_fingerprint": "886e9f1a82da478e732976ec935822da8d97c32d4acffa34052d13fb2ece7cd6",
+          "dataset_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "execution_identity": "a3abb562-2325-518a-a40c-ffa032f8bf7d",
+          "experiment_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "index": 0,
+          "label": "load_0_individual",
+          "terminal": {
+            "completed": true,
+            "engine_status": "COMPLETED",
+            "error_message": null,
+            "error_type": null
+          }
+        },
+        {
+          "configuration_hash": "bcadb491cae4d764001c3465715aedba020bc2b2e3e060af1a4f758a5bd0b222",
+          "dataset_fingerprint": "886e9f1a82da478e732976ec935822da8d97c32d4acffa34052d13fb2ece7cd6",
+          "dataset_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "execution_identity": "3f27524c-f248-5c09-8094-d4faba1f9e95",
+          "experiment_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "index": 1,
+          "label": "load_0_fixed_batch",
+          "terminal": {
+            "completed": true,
+            "engine_status": "COMPLETED",
+            "error_message": null,
+            "error_type": null
+          }
+        },
+        {
+          "configuration_hash": "3580ac22addb0ce48cf7b0237a63b2b351222af37d223c2514c96a7dcf3a3227",
+          "dataset_fingerprint": "979db345e0cf667a119f2e9c96251d0ee7705fb365d47f30d81fb17c1e5fe35a",
+          "dataset_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "execution_identity": "a3abb562-2325-518a-a40c-ffa032f8bf7d",
+          "experiment_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "index": 2,
+          "label": "load_1_individual",
+          "terminal": {
+            "completed": true,
+            "engine_status": "COMPLETED",
+            "error_message": null,
+            "error_type": null
+          }
+        },
+        {
+          "configuration_hash": "09f78a1f97a1029b54c267092ff69c16b76962a52bae7d1c4cb5a065e75bba75",
+          "dataset_fingerprint": "979db345e0cf667a119f2e9c96251d0ee7705fb365d47f30d81fb17c1e5fe35a",
+          "dataset_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "execution_identity": "3f27524c-f248-5c09-8094-d4faba1f9e95",
+          "experiment_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "index": 3,
+          "label": "load_1_fixed_batch",
+          "terminal": {
+            "completed": true,
+            "engine_status": "COMPLETED",
+            "error_message": null,
+            "error_type": null
+          }
+        },
+        {
+          "configuration_hash": "13f0cc2cc1f41a73792df9b62c8105824acc6722cb0298f67ae421e94b76f847",
+          "dataset_fingerprint": "fb281cd6d965074938a9c0b237c04e9436db09fbb6ec2c81d0d16be26fa40272",
+          "dataset_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "execution_identity": "a3abb562-2325-518a-a40c-ffa032f8bf7d",
+          "experiment_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "index": 4,
+          "label": "load_2_individual",
+          "terminal": {
+            "completed": true,
+            "engine_status": "COMPLETED",
+            "error_message": null,
+            "error_type": null
+          }
+        },
+        {
+          "configuration_hash": "2483e0c6c2f5b7059f568482361ce8097c95ab04bacb36ecd2e4cc33d4f42a71",
+          "dataset_fingerprint": "fb281cd6d965074938a9c0b237c04e9436db09fbb6ec2c81d0d16be26fa40272",
+          "dataset_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "execution_identity": "3f27524c-f248-5c09-8094-d4faba1f9e95",
+          "experiment_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "index": 5,
+          "label": "load_2_fixed_batch",
+          "terminal": {
+            "completed": true,
+            "engine_status": "COMPLETED",
+            "error_message": null,
+            "error_type": null
+          }
+        },
+        {
+          "configuration_hash": "7fca366e2b3273c9d5bdbe07005bb708a45742f78d8faa73c02e7c73b93bcd3e",
+          "dataset_fingerprint": "ffb3c4fb0cc6a5480b6a983ae6655537e968653c06b6c1196cc9498ed7491c3c",
+          "dataset_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "execution_identity": "a3abb562-2325-518a-a40c-ffa032f8bf7d",
+          "experiment_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "index": 6,
+          "label": "load_3_individual",
+          "terminal": {
+            "completed": true,
+            "engine_status": "COMPLETED",
+            "error_message": null,
+            "error_type": null
+          }
+        },
+        {
+          "configuration_hash": "b00445d02cac3b2df1bb5bbffcf59064522fb5833224c070930f47a10ddcb125",
+          "dataset_fingerprint": "ffb3c4fb0cc6a5480b6a983ae6655537e968653c06b6c1196cc9498ed7491c3c",
+          "dataset_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "execution_identity": "3f27524c-f248-5c09-8094-d4faba1f9e95",
+          "experiment_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "index": 7,
+          "label": "load_3_fixed_batch",
+          "terminal": {
+            "completed": true,
+            "engine_status": "COMPLETED",
+            "error_message": null,
+            "error_type": null
+          }
+        },
+        {
+          "configuration_hash": "31807ab8619ebc282cb7195491daecaeb25ccec980ab915c8a0a5a1af4b1e9a9",
+          "dataset_fingerprint": "6fa0d570f835f5c814d60c3a43ab00847673a058f9f14b739dfc3385037d3c1c",
+          "dataset_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "execution_identity": "a3abb562-2325-518a-a40c-ffa032f8bf7d",
+          "experiment_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "index": 8,
+          "label": "load_4_individual",
+          "terminal": {
+            "completed": true,
+            "engine_status": "COMPLETED",
+            "error_message": null,
+            "error_type": null
+          }
+        },
+        {
+          "configuration_hash": "1de72279c7a133698841b0ad1d30bb0e7f32507cdd09d3bb595a625d0a94aea4",
+          "dataset_fingerprint": "6fa0d570f835f5c814d60c3a43ab00847673a058f9f14b739dfc3385037d3c1c",
+          "dataset_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "execution_identity": "3f27524c-f248-5c09-8094-d4faba1f9e95",
+          "experiment_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "index": 9,
+          "label": "load_4_fixed_batch",
+          "terminal": {
+            "completed": true,
+            "engine_status": "COMPLETED",
+            "error_message": null,
+            "error_type": null
+          }
+        },
+        {
+          "configuration_hash": "a2e5d688e0f0b73d06ad7894cc4e80f95bcb33be87291f9fa89940069801cdf6",
+          "dataset_fingerprint": "38e92a89ca2a38c87718217b0a571c9c96c0769e3d16455a8db70961f43c013d",
+          "dataset_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "execution_identity": "a3abb562-2325-518a-a40c-ffa032f8bf7d",
+          "experiment_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "index": 10,
+          "label": "load_5_individual",
+          "terminal": {
+            "completed": true,
+            "engine_status": "COMPLETED",
+            "error_message": null,
+            "error_type": null
+          }
+        },
+        {
+          "configuration_hash": "bd306b0318bb53170356dc82c567ee08fd7549a41e0894db051235c6167eed9f",
+          "dataset_fingerprint": "38e92a89ca2a38c87718217b0a571c9c96c0769e3d16455a8db70961f43c013d",
+          "dataset_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "execution_identity": "3f27524c-f248-5c09-8094-d4faba1f9e95",
+          "experiment_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "index": 11,
+          "label": "load_5_fixed_batch",
+          "terminal": {
+            "completed": true,
+            "engine_status": "COMPLETED",
+            "error_message": null,
+            "error_type": null
+          }
+        }
+      ]
+    },
+    {
+      "artifact": {
+        "relative_path": "e3.json",
+        "sha256": "fb14a71ef5c61d6a6848f4aab521d17a621b7c6cb5f61f52a6c2797689d5d986",
+        "size_bytes": 164427271
+      },
+      "campaign_id": "e3-experiment-bank-v1",
+      "campaign_identity": "4299b796-ae7e-5d4b-9ff2-c6bbb83f6486",
+      "campaign_status": "COMPLETED",
+      "execution_error": null,
+      "execution_status": "returned",
+      "experiment_id": "e3",
+      "index": 2,
+      "integrity_error": null,
+      "publication_error": null,
+      "publication_status": "published",
+      "runs": [
+        {
+          "configuration_hash": "4aacf8cc1ce2ebd16fb7bcfaa8b0aad3c45e5feb61f7a1954542ee5ff6a99a29",
+          "dataset_fingerprint": "b2181c3a9d1cc74ceec7591d57041f94c11f2c4b0fd02ab31c7e5237d3cd2ff9",
+          "dataset_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "execution_identity": "a3abb562-2325-518a-a40c-ffa032f8bf7d",
+          "experiment_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "index": 0,
+          "label": "A",
+          "terminal": {
+            "completed": true,
+            "engine_status": "COMPLETED",
+            "error_message": null,
+            "error_type": null
+          }
+        },
+        {
+          "configuration_hash": "b1d7c0b294d4a10e5ed729565cc1f7555ba9287e004a4eec46c713ad25db107f",
+          "dataset_fingerprint": "b2181c3a9d1cc74ceec7591d57041f94c11f2c4b0fd02ab31c7e5237d3cd2ff9",
+          "dataset_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "execution_identity": "a3abb562-2325-518a-a40c-ffa032f8bf7d",
+          "experiment_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "index": 1,
+          "label": "B",
+          "terminal": {
+            "completed": true,
+            "engine_status": "COMPLETED",
+            "error_message": null,
+            "error_type": null
+          }
+        },
+        {
+          "configuration_hash": "0094cd3587dd8d52e7b83ad3c2fdab1254cd21113d8447d88d89b4cf259f7321",
+          "dataset_fingerprint": "b2181c3a9d1cc74ceec7591d57041f94c11f2c4b0fd02ab31c7e5237d3cd2ff9",
+          "dataset_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "execution_identity": "a3abb562-2325-518a-a40c-ffa032f8bf7d",
+          "experiment_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "index": 2,
+          "label": "C",
+          "terminal": {
+            "completed": true,
+            "engine_status": "COMPLETED",
+            "error_message": null,
+            "error_type": null
+          }
+        },
+        {
+          "configuration_hash": "d904fea3bfc5515cd2d5c119109f454860b7bece5015bde426bb90a57bdd58fc",
+          "dataset_fingerprint": "b2181c3a9d1cc74ceec7591d57041f94c11f2c4b0fd02ab31c7e5237d3cd2ff9",
+          "dataset_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "execution_identity": "a3abb562-2325-518a-a40c-ffa032f8bf7d",
+          "experiment_identity": "908457f0-0436-5800-b83b-527e9abb5be5",
+          "index": 3,
+          "label": "D",
+          "terminal": {
+            "completed": true,
+            "engine_status": "COMPLETED",
+            "error_message": null,
+            "error_type": null
+          }
+        }
+      ]
+    }
+  ]
+}

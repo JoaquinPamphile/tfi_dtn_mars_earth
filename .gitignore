@@ -1,14 +1,9 @@
-# Salidas de desarrollo. No son evidencia oficial.
-workspace/runs/*
-!workspace/runs/.gitkeep
-workspace/campaigns/*
-!workspace/campaigns/.gitkeep
+# Salidas locales de ejecucion.
+/workspace/
 
 __pycache__/
 .pytest_cache/
 *.pyc
 
-# Pruebas y auditorías locales. Siguen en el disco y no se versionan.
+# Pruebas locales.
 backend/tests/
-workspace/audit/
-workspace/

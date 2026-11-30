@@ -1,0 +1,13 @@
+# Conservar los bytes de la evidencia acreditada al entrar y salir de Git.
+/official/** -text
+/manifests/** -text
+/orbit-a/** -text
+/validation/** -text
+
+# El formato del archivo forma parte de su SHA-256 archivado.
+/orbit-a/cpd-provenance/import.json whitespace=cr-at-eol
+/orbit-a/cpd-provenance/orbit-a-candidate.yaml whitespace=-blank-at-eof
+/validation/image.id whitespace=cr-at-eol
+/validation/rc1-revision.txt whitespace=cr-at-eol
+/validation/software_provenance.json whitespace=cr-at-eol
+/validation/source-sha256.json whitespace=cr-at-eol
