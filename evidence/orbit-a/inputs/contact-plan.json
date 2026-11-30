@@ -1,0 +1,623 @@
+{
+  "contact_plan_id": "cpd-orbit-a-fcp-rx-e847f046",
+  "contacts": [
+    {
+      "contact_id": "cpd-cid-v1-9d6628b44024e58b",
+      "data_rate_bps": 15000000,
+      "destination": "RELAY",
+      "end_time_sim": 7940.012054443359,
+      "propagation_delay_s": 0.002916399096414172,
+      "source": "MARS",
+      "start_time_sim": 7066.740875244141
+    },
+    {
+      "contact_id": "cpd-cid-v1-2889c3b2b71e430f",
+      "data_rate_bps": 4000000,
+      "destination": "MARS",
+      "end_time_sim": 7940.012054443359,
+      "propagation_delay_s": 0.002916399096414172,
+      "source": "RELAY",
+      "start_time_sim": 7066.740875244141
+    },
+    {
+      "contact_id": "cpd-cid-v1-44ecd398ff488b01",
+      "data_rate_bps": 4000000,
+      "destination": "EARTH",
+      "end_time_sim": 31584.48989868164,
+      "propagation_delay_s": 1202.9140474595413,
+      "source": "RELAY",
+      "start_time_sim": 30538.780975341797
+    },
+    {
+      "contact_id": "cpd-cid-v1-a7028933fbdb47c7",
+      "data_rate_bps": 1000000,
+      "destination": "RELAY",
+      "end_time_sim": 31584.48989868164,
+      "propagation_delay_s": 1202.9140474595413,
+      "source": "EARTH",
+      "start_time_sim": 30538.780975341797
+    },
+    {
+      "contact_id": "cpd-cid-v1-4bbb639261558919",
+      "data_rate_bps": 4000000,
+      "destination": "EARTH",
+      "end_time_sim": 38688.96926879883,
+      "propagation_delay_s": 1202.884327631605,
+      "source": "RELAY",
+      "start_time_sim": 32787.40394614118
+    },
+    {
+      "contact_id": "cpd-cid-v1-5c960433b65c9c28",
+      "data_rate_bps": 1000000,
+      "destination": "RELAY",
+      "end_time_sim": 38688.96926879883,
+      "propagation_delay_s": 1202.884327631605,
+      "source": "EARTH",
+      "start_time_sim": 32787.40394614118
+    },
+    {
+      "contact_id": "cpd-cid-v1-d7ba149d06b7c28a",
+      "data_rate_bps": 4000000,
+      "destination": "EARTH",
+      "end_time_sim": 44117.10269778177,
+      "propagation_delay_s": 1202.8489318569052,
+      "source": "RELAY",
+      "start_time_sim": 39891.85359643043
+    },
+    {
+      "contact_id": "cpd-cid-v1-13e20c450e1b0423",
+      "data_rate_bps": 1000000,
+      "destination": "RELAY",
+      "end_time_sim": 44117.10269778177,
+      "propagation_delay_s": 1202.8489318569052,
+      "source": "EARTH",
+      "start_time_sim": 39891.85359643043
+    },
+    {
+      "contact_id": "cpd-cid-v1-38436efc321562b1",
+      "data_rate_bps": 15000000,
+      "destination": "RELAY",
+      "end_time_sim": 46158.46206665039,
+      "propagation_delay_s": 0.0031582006116318987,
+      "source": "MARS",
+      "start_time_sim": 45319.95162963867
+    },
+    {
+      "contact_id": "cpd-cid-v1-b876d582b10c1d57",
+      "data_rate_bps": 4000000,
+      "destination": "MARS",
+      "end_time_sim": 46158.46206665039,
+      "propagation_delay_s": 0.0031582006116318987,
+      "source": "RELAY",
+      "start_time_sim": 45319.95162963867
+    },
+    {
+      "contact_id": "cpd-cid-v1-80906e3dbb4170cb",
+      "data_rate_bps": 4000000,
+      "destination": "EARTH",
+      "end_time_sim": 51514.17609076782,
+      "propagation_delay_s": 1202.8171648474172,
+      "source": "RELAY",
+      "start_time_sim": 46996.3222900112
+    },
+    {
+      "contact_id": "cpd-cid-v1-cc17fab2b6333964",
+      "data_rate_bps": 1000000,
+      "destination": "RELAY",
+      "end_time_sim": 51514.17609076782,
+      "propagation_delay_s": 1202.8171648474172,
+      "source": "EARTH",
+      "start_time_sim": 46996.3222900112
+    },
+    {
+      "contact_id": "cpd-cid-v1-f555efb286832d7d",
+      "data_rate_bps": 15000000,
+      "destination": "RELAY",
+      "end_time_sim": 53175.14236450195,
+      "propagation_delay_s": 0.004380866702516585,
+      "source": "MARS",
+      "start_time_sim": 52716.993255615234
+    },
+    {
+      "contact_id": "cpd-cid-v1-cef80a2e526ad3c1",
+      "data_rate_bps": 4000000,
+      "destination": "MARS",
+      "end_time_sim": 53175.14236450195,
+      "propagation_delay_s": 0.004380866702516585,
+      "source": "RELAY",
+      "start_time_sim": 52716.993255615234
+    },
+    {
+      "contact_id": "cpd-cid-v1-c4c8950f96f7c9b2",
+      "data_rate_bps": 4000000,
+      "destination": "EARTH",
+      "end_time_sim": 59460.0260925293,
+      "propagation_delay_s": 1202.7893481169292,
+      "source": "RELAY",
+      "start_time_sim": 54100.82574028687
+    },
+    {
+      "contact_id": "cpd-cid-v1-55545141b77024bd",
+      "data_rate_bps": 1000000,
+      "destination": "RELAY",
+      "end_time_sim": 59460.0260925293,
+      "propagation_delay_s": 1202.7893481169292,
+      "source": "EARTH",
+      "start_time_sim": 54100.82574028687
+    }
+  ],
+  "declared_nodes": [
+    "MARS",
+    "RELAY",
+    "EARTH"
+  ],
+  "notes": "Importaci\u00f3n CPD perfil native-t1-fcp+rx@v1; algoritmo de contact_id=cpd-cid-v1; TIME/RATE=SOURCE_DIRECT (copia del artefacto CPD, no medici\u00f3n); DELAY=SOURCE_TRANSFORMED (range_km/299792.458); TOPOLOGY=TFI_ASSUMPTION (mapeo expl\u00edcito).",
+  "provenance": {
+    "assumptions": [
+      "perfil_importacion_cpd=native-t1-fcp+rx@v1",
+      "algoritmo_contact_id=cpd-cid-v1",
+      "generacion: Docker CPD CLI validate y run; design=fcp, fidelity=geometric, reserve-rx=true, refine=true, min-run=300 s; slice y sep-deg omitidos. Orbit-A es una demostraci\u00f3n.",
+      "mapeo_nodos: 21->MARS; 120->RELAY; 210->EARTH",
+      "velocidad_luz_km_s=299792.458 solo para DELAY=range_km/c",
+      "nombre_escenario_cpd=orbit-a-candidate (metadato CPD; no es scenario_id)",
+      "epoca_cpd_s=1767225600 (metadato CPD; no se suma a ventanas)",
+      "plan_sha256_calculado=85bc736dce8f00da7bf718c0f3b6e6a2dd6a93a188b346691ba24b9b690a712a"
+    ],
+    "references": [
+      "revision_cpd=e847f046d350dbf4cbbf4939282b740b279f2276 (declarada externamente; no inferida del JSON)",
+      "imagen_auditoria_cpd=sha256:4a4e6e2cfa884ad1868960184a385a2aa2123d4251187e2243f22e88290e67ee (declarada externamente)",
+      "yaml_ref=workspace/runs/cpd-orbit-a-reproduccion-20261121-134542-646/inputs/orbit-a-candidate.yaml (declarado externamente)",
+      "yaml_sha256=55ef5b5a1d2604e1b1139579f522c4b98a8f9a87c20c2b66138a67d805a1e4a1 (declarado externamente; no verificado aqu\u00ed)"
+    ],
+    "source": {
+      "artifact_ref": "workspace/runs/cpd-orbit-a-reproduccion-20261121-134542-646/native/plan.json",
+      "artifact_sha256": "85bc736dce8f00da7bf718c0f3b6e6a2dd6a93a188b346691ba24b9b690a712a",
+      "source_ref": "JSON nativo CPD (CLI); revisi\u00f3n declarada externamente; no verificada aqu\u00ed: e847f046d350dbf4cbbf4939282b740b279f2276"
+    },
+    "statements": [
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "mapeo expl\u00edcito CPD\u2192TFI (21->MARS; 120->RELAY; 210->EARTH); no inferido por nombres ni orden",
+        "classification": "TFI_ASSUMPTION",
+        "contact_id": null,
+        "parameter": "TOPOLOGY",
+        "source_ref": ""
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-9d6628b44024e58b",
+        "parameter": "TIME",
+        "source_ref": "plan.json CPD: start_s/end_s"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-9d6628b44024e58b",
+        "parameter": "RATE",
+        "source_ref": "plan.json CPD: rate_bps"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "propagation_delay_s=range_km/299792.458 con range_km=874.31445362298348; transformaci\u00f3n de importaci\u00f3n TFI; no es una medici\u00f3n",
+        "classification": "SOURCE_TRANSFORMED",
+        "contact_id": "cpd-cid-v1-9d6628b44024e58b",
+        "parameter": "DELAY",
+        "source_ref": "plan.json CPD: range_km"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-2889c3b2b71e430f",
+        "parameter": "TIME",
+        "source_ref": "plan.json CPD: start_s/end_s"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-2889c3b2b71e430f",
+        "parameter": "RATE",
+        "source_ref": "plan.json CPD: rate_bps"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "propagation_delay_s=range_km/299792.458 con range_km=874.31445362298348; transformaci\u00f3n de importaci\u00f3n TFI; no es una medici\u00f3n",
+        "classification": "SOURCE_TRANSFORMED",
+        "contact_id": "cpd-cid-v1-2889c3b2b71e430f",
+        "parameter": "DELAY",
+        "source_ref": "plan.json CPD: range_km"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-44ecd398ff488b01",
+        "parameter": "TIME",
+        "source_ref": "plan.json CPD: start_s/end_s"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-44ecd398ff488b01",
+        "parameter": "RATE",
+        "source_ref": "plan.json CPD: rate_bps"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "propagation_delay_s=range_km/299792.458 con range_km=360624559.05062449; transformaci\u00f3n de importaci\u00f3n TFI; no es una medici\u00f3n",
+        "classification": "SOURCE_TRANSFORMED",
+        "contact_id": "cpd-cid-v1-44ecd398ff488b01",
+        "parameter": "DELAY",
+        "source_ref": "plan.json CPD: range_km"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-a7028933fbdb47c7",
+        "parameter": "TIME",
+        "source_ref": "plan.json CPD: start_s/end_s"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-a7028933fbdb47c7",
+        "parameter": "RATE",
+        "source_ref": "plan.json CPD: rate_bps"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "propagation_delay_s=range_km/299792.458 con range_km=360624559.05062449; transformaci\u00f3n de importaci\u00f3n TFI; no es una medici\u00f3n",
+        "classification": "SOURCE_TRANSFORMED",
+        "contact_id": "cpd-cid-v1-a7028933fbdb47c7",
+        "parameter": "DELAY",
+        "source_ref": "plan.json CPD: range_km"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-4bbb639261558919",
+        "parameter": "TIME",
+        "source_ref": "plan.json CPD: start_s/end_s"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-4bbb639261558919",
+        "parameter": "RATE",
+        "source_ref": "plan.json CPD: rate_bps"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "propagation_delay_s=range_km/299792.458 con range_km=360615649.27035618; transformaci\u00f3n de importaci\u00f3n TFI; no es una medici\u00f3n",
+        "classification": "SOURCE_TRANSFORMED",
+        "contact_id": "cpd-cid-v1-4bbb639261558919",
+        "parameter": "DELAY",
+        "source_ref": "plan.json CPD: range_km"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-5c960433b65c9c28",
+        "parameter": "TIME",
+        "source_ref": "plan.json CPD: start_s/end_s"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-5c960433b65c9c28",
+        "parameter": "RATE",
+        "source_ref": "plan.json CPD: rate_bps"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "propagation_delay_s=range_km/299792.458 con range_km=360615649.27035618; transformaci\u00f3n de importaci\u00f3n TFI; no es una medici\u00f3n",
+        "classification": "SOURCE_TRANSFORMED",
+        "contact_id": "cpd-cid-v1-5c960433b65c9c28",
+        "parameter": "DELAY",
+        "source_ref": "plan.json CPD: range_km"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-d7ba149d06b7c28a",
+        "parameter": "TIME",
+        "source_ref": "plan.json CPD: start_s/end_s"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-d7ba149d06b7c28a",
+        "parameter": "RATE",
+        "source_ref": "plan.json CPD: rate_bps"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "propagation_delay_s=range_km/299792.458 con range_km=360605037.88405609; transformaci\u00f3n de importaci\u00f3n TFI; no es una medici\u00f3n",
+        "classification": "SOURCE_TRANSFORMED",
+        "contact_id": "cpd-cid-v1-d7ba149d06b7c28a",
+        "parameter": "DELAY",
+        "source_ref": "plan.json CPD: range_km"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-13e20c450e1b0423",
+        "parameter": "TIME",
+        "source_ref": "plan.json CPD: start_s/end_s"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-13e20c450e1b0423",
+        "parameter": "RATE",
+        "source_ref": "plan.json CPD: rate_bps"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "propagation_delay_s=range_km/299792.458 con range_km=360605037.88405609; transformaci\u00f3n de importaci\u00f3n TFI; no es una medici\u00f3n",
+        "classification": "SOURCE_TRANSFORMED",
+        "contact_id": "cpd-cid-v1-13e20c450e1b0423",
+        "parameter": "DELAY",
+        "source_ref": "plan.json CPD: range_km"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-38436efc321562b1",
+        "parameter": "TIME",
+        "source_ref": "plan.json CPD: start_s/end_s"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-38436efc321562b1",
+        "parameter": "RATE",
+        "source_ref": "plan.json CPD: rate_bps"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "propagation_delay_s=range_km/299792.458 con range_km=946.80472421823026; transformaci\u00f3n de importaci\u00f3n TFI; no es una medici\u00f3n",
+        "classification": "SOURCE_TRANSFORMED",
+        "contact_id": "cpd-cid-v1-38436efc321562b1",
+        "parameter": "DELAY",
+        "source_ref": "plan.json CPD: range_km"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-b876d582b10c1d57",
+        "parameter": "TIME",
+        "source_ref": "plan.json CPD: start_s/end_s"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-b876d582b10c1d57",
+        "parameter": "RATE",
+        "source_ref": "plan.json CPD: rate_bps"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "propagation_delay_s=range_km/299792.458 con range_km=946.80472421823026; transformaci\u00f3n de importaci\u00f3n TFI; no es una medici\u00f3n",
+        "classification": "SOURCE_TRANSFORMED",
+        "contact_id": "cpd-cid-v1-b876d582b10c1d57",
+        "parameter": "DELAY",
+        "source_ref": "plan.json CPD: range_km"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-80906e3dbb4170cb",
+        "parameter": "TIME",
+        "source_ref": "plan.json CPD: start_s/end_s"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-80906e3dbb4170cb",
+        "parameter": "RATE",
+        "source_ref": "plan.json CPD: rate_bps"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "propagation_delay_s=range_km/299792.458 con range_km=360595514.37419838; transformaci\u00f3n de importaci\u00f3n TFI; no es una medici\u00f3n",
+        "classification": "SOURCE_TRANSFORMED",
+        "contact_id": "cpd-cid-v1-80906e3dbb4170cb",
+        "parameter": "DELAY",
+        "source_ref": "plan.json CPD: range_km"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-cc17fab2b6333964",
+        "parameter": "TIME",
+        "source_ref": "plan.json CPD: start_s/end_s"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-cc17fab2b6333964",
+        "parameter": "RATE",
+        "source_ref": "plan.json CPD: rate_bps"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "propagation_delay_s=range_km/299792.458 con range_km=360595514.37419838; transformaci\u00f3n de importaci\u00f3n TFI; no es una medici\u00f3n",
+        "classification": "SOURCE_TRANSFORMED",
+        "contact_id": "cpd-cid-v1-cc17fab2b6333964",
+        "parameter": "DELAY",
+        "source_ref": "plan.json CPD: range_km"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-f555efb286832d7d",
+        "parameter": "TIME",
+        "source_ref": "plan.json CPD: start_s/end_s"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-f555efb286832d7d",
+        "parameter": "RATE",
+        "source_ref": "plan.json CPD: rate_bps"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "propagation_delay_s=range_km/299792.458 con range_km=1313.3507969178015; transformaci\u00f3n de importaci\u00f3n TFI; no es una medici\u00f3n",
+        "classification": "SOURCE_TRANSFORMED",
+        "contact_id": "cpd-cid-v1-f555efb286832d7d",
+        "parameter": "DELAY",
+        "source_ref": "plan.json CPD: range_km"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-cef80a2e526ad3c1",
+        "parameter": "TIME",
+        "source_ref": "plan.json CPD: start_s/end_s"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-cef80a2e526ad3c1",
+        "parameter": "RATE",
+        "source_ref": "plan.json CPD: rate_bps"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "propagation_delay_s=range_km/299792.458 con range_km=1313.3507969178015; transformaci\u00f3n de importaci\u00f3n TFI; no es una medici\u00f3n",
+        "classification": "SOURCE_TRANSFORMED",
+        "contact_id": "cpd-cid-v1-cef80a2e526ad3c1",
+        "parameter": "DELAY",
+        "source_ref": "plan.json CPD: range_km"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-c4c8950f96f7c9b2",
+        "parameter": "TIME",
+        "source_ref": "plan.json CPD: start_s/end_s"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-c4c8950f96f7c9b2",
+        "parameter": "RATE",
+        "source_ref": "plan.json CPD: rate_bps"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "propagation_delay_s=range_km/299792.458 con range_km=360587175.12819183; transformaci\u00f3n de importaci\u00f3n TFI; no es una medici\u00f3n",
+        "classification": "SOURCE_TRANSFORMED",
+        "contact_id": "cpd-cid-v1-c4c8950f96f7c9b2",
+        "parameter": "DELAY",
+        "source_ref": "plan.json CPD: range_km"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-55545141b77024bd",
+        "parameter": "TIME",
+        "source_ref": "plan.json CPD: start_s/end_s"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "copia desde el artefacto CPD (salida de dise\u00f1o); no es una medici\u00f3n",
+        "classification": "SOURCE_DIRECT",
+        "contact_id": "cpd-cid-v1-55545141b77024bd",
+        "parameter": "RATE",
+        "source_ref": "plan.json CPD: rate_bps"
+      },
+      {
+        "artifact_ref": null,
+        "artifact_sha256": null,
+        "assumption": "propagation_delay_s=range_km/299792.458 con range_km=360587175.12819183; transformaci\u00f3n de importaci\u00f3n TFI; no es una medici\u00f3n",
+        "classification": "SOURCE_TRANSFORMED",
+        "contact_id": "cpd-cid-v1-55545141b77024bd",
+        "parameter": "DELAY",
+        "source_ref": "plan.json CPD: range_km"
+      }
+    ]
+  },
+  "schema_version": 1,
+  "source_type": "ORBIT_DERIVED"
+}

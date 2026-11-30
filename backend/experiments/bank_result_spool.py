@@ -1,25 +1,27 @@
 """Almacenamiento privado de cuerpos observados; sin motor ni manifiestos."""
 from __future__ import annotations
 
+from dataclasses import asdict
 import json
 import os
 from pathlib import Path
 import tempfile
 
+from experiments.canonical import jsonable
 from experiments.experiment_bank_result import _result_remainder
 from experiments.publication import canonical_json_encoder
 
 
 class BankResultSpool:
-    """Un fallo antes del enlace deshabilita publicación; limpiar es best effort.
+    """El banco indexado conserva sus fragmentos hasta confirmar el checkpoint.
 
-    Los fragmentos se limpian antes del enlace final. Un fallo de limpieza
-    posterior al enlace se informa aparte: el archivo ya existe y aún no
-    tiene integridad confirmada. Las interrupciones nunca se interceptan.
+    La publicación directa mantiene su limpieza previa al enlace y su cierre
+    habitual. Las interrupciones conservan el último estado que alcanzó el disco.
     """
 
-    def __init__(self, target: Path):
+    def __init__(self, target: Path, *, retain_until_checkpoint: bool = False):
         self.target = target
+        self.retain_until_checkpoint = retain_until_checkpoint
         self.directory: Path | None = None
         self.fragments: list[Path] = []
         self.assembled: Path | None = None
@@ -39,15 +41,22 @@ class BankResultSpool:
         if self.error is not None:
             return
         path = self.directory / f'{index:04d}.fragment'
-        self.fragments.append(path)  # También permite retirar un fragmento incompleto.
+        created = False
         try:
-            body = {'result': None if result is None else _result_remainder(result)}
             with path.open('x', encoding='utf-8', newline='\n') as stream:
-                for chunk in canonical_json_encoder().iterencode(body):
-                    stream.write(chunk)
+                created = True
+                _write_fragment(stream, result)
         except (OSError, TypeError, ValueError) as exc:
             self.fail(f'fragmento {index}', exc)
-            self._clean_fragments()
+            if created:
+                try:
+                    path.unlink(missing_ok=True)
+                except OSError as cleanup:
+                    self.cleanup_error = f'fragmento incompleto {path}: {cleanup}'
+            if not self.retain_until_checkpoint:
+                self._clean_fragments()
+        else:
+            self.fragments.append(path)
 
     def _clean_fragments(self):
         errors = []
@@ -69,7 +78,7 @@ class BankResultSpool:
             self.fail('limpieza privada', OSError('; '.join(errors)))
         return not errors
 
-    def _compose(self, stream, metadata):
+    def _compose(self, stream, metadata, single_body=None):
         encoder = canonical_json_encoder()
         keys = sorted((*metadata, 'run_results'))
         stream.write('{\n')
@@ -77,12 +86,17 @@ class BankResultSpool:
             stream.write('  ' + json.dumps(key) + ': ')
             if key == 'run_results':
                 stream.write('[\n')
-                for i, path in enumerate(self.fragments):
+                if single_body is not None:
                     stream.write('    ')
-                    with path.open(encoding='utf-8') as source:
-                        for chunk in iter(lambda: source.read(65536), ''):
-                            stream.write(chunk.replace('\n', '\n    '))
-                    stream.write(',\n' if i + 1 < len(self.fragments) else '\n')
+                    single_body(stream)
+                    stream.write('\n')
+                else:
+                    for i, path in enumerate(self.fragments):
+                        stream.write('    ')
+                        with path.open(encoding='utf-8') as source:
+                            for chunk in iter(lambda: source.read(65536), ''):
+                                stream.write(chunk.replace('\n', '\n    '))
+                        stream.write(',\n' if i + 1 < len(self.fragments) else '\n')
                 stream.write('  ]')
             else:
                 for chunk in encoder.iterencode(metadata[key]):
@@ -91,6 +105,22 @@ class BankResultSpool:
         stream.write('}\n')
 
     def publish(self, metadata):
+        self._publish(metadata, self._compose)
+
+    def publish_single(self, metadata, result):
+        """Publica un único resultado ya validado sin crear un fragmento aparte."""
+        if self.fragments:
+            raise ValueError('la publicación directa no admite fragmentos previos')
+
+        def compose(stream, document):
+            self._compose(
+                stream, document,
+                single_body=lambda output: _write_fragment(output, result, prefix='    '),
+            )
+
+        self._publish(metadata, compose)
+
+    def _publish(self, metadata, compose):
         if self.error is not None:
             return
         stage = 'composición'
@@ -103,17 +133,18 @@ class BankResultSpool:
                 os.close(fd)
                 raise
             with stream:
-                self._compose(stream, metadata)
-            if not self._clean_fragments():
+                compose(stream, metadata)
+            if not self.retain_until_checkpoint and not self._clean_fragments():
                 return
             stage = 'enlace exclusivo'
             os.link(self.assembled, self.target)
             self.published = True
-            try:
-                self.assembled.unlink()
-                self.assembled = None
-            except OSError as exc:
-                self.cleanup_error = f'limpieza tras publicación: {exc}'
+            if not self.retain_until_checkpoint:
+                try:
+                    self.assembled.unlink()
+                    self.assembled = None
+                except OSError as exc:
+                    self.cleanup_error = f'limpieza tras publicación: {exc}'
         except (OSError, TypeError, ValueError) as exc:
             self.fail(stage, exc)
 
@@ -126,3 +157,32 @@ class BankResultSpool:
             except OSError as exc:
                 self.cleanup_error = f'limpieza de composición: {exc}'
                 self.fail('limpieza de composición', exc)
+
+
+def _write_fragment(stream, result, *, prefix=''):
+    """Escribe la forma canónica de un resultado, materializando un evento por vez."""
+    encoder = canonical_json_encoder()
+    if result is None:
+        stream.write(encoder.encode({'result': None}).replace('\n', '\n' + prefix))
+        return
+
+    scalars = _result_remainder(result, include_events=False)
+    stream.write('{\n' + prefix + '  "result": {\n')
+    field_indent = prefix + '    '
+    event_indent = prefix + '      '
+    for index, key in enumerate(sorted((*scalars, 'events'))):
+        if index:
+            stream.write(',\n')
+        stream.write(field_indent + encoder.encode(key) + ': ')
+        if key != 'events':
+            stream.write(encoder.encode(scalars[key]))
+            continue
+        stream.write('[')
+        for event_index, event in enumerate(result.events):
+            stream.write(',\n' if event_index else '\n')
+            document = encoder.encode(jsonable(asdict(event)))
+            stream.write(event_indent + document.replace('\n', '\n' + event_indent))
+        if result.events:
+            stream.write('\n' + field_indent)
+        stream.write(']')
+    stream.write('\n' + prefix + '  }\n' + prefix + '}')

@@ -22,17 +22,30 @@ def collect_scientific_metrics(
     earth_status = stack.earth.status()
     mars_status = stack.mars.application_status()
     created = stack.session.created_sync_byte_counters()
-    events = stack.mars.events_for_source()
+    silent_drops = stack.failures.silent_forward_delivery_drops()
     confirmed_at: list[tuple[str, float]] = []
     receipts: list[tuple[str, int]] = []
     attempts: list[tuple[str, tuple]] = []
-    for event in events:
-        event_id = str(event.event_id)
-        at_sim = stack.mars.confirmed_at_sim(event.event_id)
-        if at_sim is not None:
-            confirmed_at.append((event_id, at_sim))
-        receipts.append((event_id, stack.earth.duplicate_receipts_for(event.event_id)))
-        attempts.append((event_id, tuple(stack.mars.sync_attempts_for_event(event.event_id))))
+    persistence = ()
+    # Estos historiales solo se consultan al construir episodios por pérdida.
+    if silent_drops:
+        for event in stack.mars.events_for_source():
+            event_id = str(event.event_id)
+            at_sim = stack.mars.confirmed_at_sim(event.event_id)
+            if at_sim is not None:
+                confirmed_at.append((event_id, at_sim))
+            receipts.append((event_id, stack.earth.duplicate_receipts_for(event.event_id)))
+            attempts.append((event_id, tuple(stack.mars.sync_attempts_for_event(event.event_id))))
+        persistence = tuple(
+            PersistenceObservation(
+                event_id=str(record.event_id),
+                source_id=record.source_id,
+                sequence_number=record.sequence_number,
+                generated_at_sim=record.generated_at_sim,
+                earth_first_persisted_at_sim=record.first_persisted_at_sim,
+            )
+            for record in stack.earth.persistence_records()
+        )
     recovery = stack.recovery
     issued = tuple(recovery.issued_requests) if recovery is not None else ()
     gap_attempts = (
@@ -62,16 +75,7 @@ def collect_scientific_metrics(
                 )
                 for generated_at, persisted_at in stack.earth.persistence_samples()
             ),
-            persistence=tuple(
-                PersistenceObservation(
-                    event_id=str(record.event_id),
-                    source_id=record.source_id,
-                    sequence_number=record.sequence_number,
-                    generated_at_sim=record.generated_at_sim,
-                    earth_first_persisted_at_sim=record.first_persisted_at_sim,
-                )
-                for record in stack.earth.persistence_records()
-            ),
+            persistence=persistence,
             confirmed_at_by_event_id=tuple(confirmed_at),
             duplicate_receipts_by_event_id=tuple(receipts),
             attempts_by_event_id=tuple(attempts),
@@ -89,7 +93,7 @@ def collect_scientific_metrics(
                 ack_syncunit_bytes_created=created.ack_syncunit_bytes_created,
             ),
             sync_units_created=created.sync_units_created,
-            silent_drops=stack.failures.silent_forward_delivery_drops(),
+            silent_drops=silent_drops,
             sender_timeouts=tuple(
                 SenderTimeoutObservation(
                     attempt_id=item.attempt_id,

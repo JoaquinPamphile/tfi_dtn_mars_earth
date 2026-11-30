@@ -354,17 +354,23 @@ def _require_completed_results_match_specs(
             )
 
 
-def _result_remainder(result: ScientificRunResult) -> dict[str, Any]:
+def _result_remainder(
+    result: ScientificRunResult, *, include_events: bool = True,
+) -> dict[str, Any]:
     """Campos JSON observados, sin retener otro árbol completo de eventos.
 
     Cada evento conserva la copia de dataclasses y la normalización de tipos;
     su diccionario intermedio se libera antes de procesar el siguiente.
     """
-    return {
+    body = {
         "offered_load_fraction": jsonable(result.offered_load_fraction),
         "simulation_time": jsonable(result.simulation_time),
-        "events": [jsonable(asdict(event)) for event in result.events],
+    }
+    if include_events:
+        body["events"] = [jsonable(asdict(event)) for event in result.events]
+    body.update({
         "events_persisted_earth": jsonable(result.events_persisted_earth),
         "events_confirmed_mars": jsonable(result.events_confirmed_mars),
         "trace_entry_count": jsonable(result.trace_entry_count),
-    }
+    })
+    return body

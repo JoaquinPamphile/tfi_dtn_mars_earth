@@ -165,7 +165,7 @@ def _load_native_plan(plan_path: Path) -> tuple[dict[str, Any], str]:
             raise CpdImportError(
                 msg.replace("JSON inválido:", "JSON CPD inválido:", 1)
             ) from exc
-        raise CpdImportError(msg) from exc
+        raise CpdImportError(f"{msg}\narchivo: {plan_path}") from exc
     if not isinstance(document, dict):
         raise CpdImportError("la raíz del plan CPD debe ser un objeto JSON")
     return document, plan_sha256

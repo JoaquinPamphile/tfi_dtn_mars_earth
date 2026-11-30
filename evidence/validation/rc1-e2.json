@@ -1,0 +1,1639 @@
+{
+  "status": "PASS",
+  "scientific_configuration": "equivalent_with_disclosed_differences",
+  "scientific_results": "match",
+  "release_tag": "v1.0.0-rc1",
+  "reference_revision": "86597493672d2ebd445993999e1940b5471222b2",
+  "reference_software_version": "1.0.0-rc1",
+  "candidate_revision": "2fb9f69330da8796ec2a85c50b663c2daf90b814",
+  "candidate_source_state": "unknown",
+  "candidate_software_version": "1.0.0-rc1",
+  "family": "e2",
+  "reference_campaign_id": "e2-offered-load",
+  "reference_campaign_identity": "d66bf23b-6392-5e01-b9c5-c0531c098d9d",
+  "problems": [],
+  "runs": [
+    {
+      "reference_index": 0,
+      "candidate_index": 0,
+      "reference_label": "0.25 Individual",
+      "candidate_label": "load_0_individual",
+      "configuration": "equivalent_with_disclosed_differences",
+      "results": "match",
+      "dataset_fingerprint_recomputed": "not_recomputed"
+    },
+    {
+      "reference_index": 1,
+      "candidate_index": 1,
+      "reference_label": "0.25 Fixed Batch 25",
+      "candidate_label": "load_0_fixed_batch",
+      "configuration": "equivalent_with_disclosed_differences",
+      "results": "match",
+      "dataset_fingerprint_recomputed": "not_recomputed"
+    },
+    {
+      "reference_index": 2,
+      "candidate_index": 2,
+      "reference_label": "0.50 Individual",
+      "candidate_label": "load_1_individual",
+      "configuration": "equivalent_with_disclosed_differences",
+      "results": "match",
+      "dataset_fingerprint_recomputed": "not_recomputed"
+    },
+    {
+      "reference_index": 3,
+      "candidate_index": 3,
+      "reference_label": "0.50 Fixed Batch 25",
+      "candidate_label": "load_1_fixed_batch",
+      "configuration": "equivalent_with_disclosed_differences",
+      "results": "match",
+      "dataset_fingerprint_recomputed": "not_recomputed"
+    },
+    {
+      "reference_index": 4,
+      "candidate_index": 4,
+      "reference_label": "0.75 Individual",
+      "candidate_label": "load_2_individual",
+      "configuration": "equivalent_with_disclosed_differences",
+      "results": "match",
+      "dataset_fingerprint_recomputed": "not_recomputed"
+    },
+    {
+      "reference_index": 5,
+      "candidate_index": 5,
+      "reference_label": "0.75 Fixed Batch 25",
+      "candidate_label": "load_2_fixed_batch",
+      "configuration": "equivalent_with_disclosed_differences",
+      "results": "match",
+      "dataset_fingerprint_recomputed": "not_recomputed"
+    },
+    {
+      "reference_index": 6,
+      "candidate_index": 6,
+      "reference_label": "0.90 Individual",
+      "candidate_label": "load_3_individual",
+      "configuration": "equivalent_with_disclosed_differences",
+      "results": "match",
+      "dataset_fingerprint_recomputed": "not_recomputed"
+    },
+    {
+      "reference_index": 7,
+      "candidate_index": 7,
+      "reference_label": "0.90 Fixed Batch 25",
+      "candidate_label": "load_3_fixed_batch",
+      "configuration": "equivalent_with_disclosed_differences",
+      "results": "match",
+      "dataset_fingerprint_recomputed": "not_recomputed"
+    },
+    {
+      "reference_index": 8,
+      "candidate_index": 8,
+      "reference_label": "1.00 Individual",
+      "candidate_label": "load_4_individual",
+      "configuration": "equivalent_with_disclosed_differences",
+      "results": "match",
+      "dataset_fingerprint_recomputed": "not_recomputed"
+    },
+    {
+      "reference_index": 9,
+      "candidate_index": 9,
+      "reference_label": "1.00 Fixed Batch 25",
+      "candidate_label": "load_4_fixed_batch",
+      "configuration": "equivalent_with_disclosed_differences",
+      "results": "match",
+      "dataset_fingerprint_recomputed": "not_recomputed"
+    },
+    {
+      "reference_index": 10,
+      "candidate_index": 10,
+      "reference_label": "1.20 Individual",
+      "candidate_label": "load_5_individual",
+      "configuration": "equivalent_with_disclosed_differences",
+      "results": "match",
+      "dataset_fingerprint_recomputed": "not_recomputed"
+    },
+    {
+      "reference_index": 11,
+      "candidate_index": 11,
+      "reference_label": "1.20 Fixed Batch 25",
+      "candidate_label": "load_5_fixed_batch",
+      "configuration": "equivalent_with_disclosed_differences",
+      "results": "match",
+      "dataset_fingerprint_recomputed": "not_recomputed"
+    }
+  ],
+  "scientific_differences": [],
+  "identity_differences": [],
+  "documentary_differences": [
+    {
+      "path": "runs[0|0]/label",
+      "reference": "0.25 Individual",
+      "candidate": "load_0_individual",
+      "reason": "la etiqueta del banco no tiene que copiar la etiqueta hist\u00f3rica"
+    },
+    {
+      "path": "runs[0|0]/manifest/source_revision",
+      "reference": "86597493672d2ebd445993999e1940b5471222b2",
+      "candidate": "2fb9f69330da8796ec2a85c50b663c2daf90b814",
+      "reason": "procedencia de software; no entra en configuration_hash"
+    },
+    {
+      "path": "runs[0|0]/manifest/source_state",
+      "reference": "clean",
+      "candidate": "unknown",
+      "reason": "procedencia de software; no entra en configuration_hash"
+    },
+    {
+      "path": "runs[0|0]/specification/scenario/contacts",
+      "reference": "orden hist\u00f3rico",
+      "candidate": "orden del banco",
+      "reason": "misma lista de contactos en distinto orden; configuration_hash no coincide"
+    },
+    {
+      "path": "runs[0|0]/configuration_hash",
+      "reference": "c2622b1349c4c474d7ff65b69424d9eaca94c277b51866af19703ea5df59ae89",
+      "candidate": "b4d36f9af758f97299958538c58e400d1aad8ae685e8c494f5cc19ee868a0163",
+      "reason": "configuration_hash cambia con el orden de contactos o trace_level"
+    },
+    {
+      "path": "runs[1|1]/label",
+      "reference": "0.25 Fixed Batch 25",
+      "candidate": "load_0_fixed_batch",
+      "reason": "la etiqueta del banco no tiene que copiar la etiqueta hist\u00f3rica"
+    },
+    {
+      "path": "runs[1|1]/manifest/source_revision",
+      "reference": "86597493672d2ebd445993999e1940b5471222b2",
+      "candidate": "2fb9f69330da8796ec2a85c50b663c2daf90b814",
+      "reason": "procedencia de software; no entra en configuration_hash"
+    },
+    {
+      "path": "runs[1|1]/manifest/source_state",
+      "reference": "clean",
+      "candidate": "unknown",
+      "reason": "procedencia de software; no entra en configuration_hash"
+    },
+    {
+      "path": "runs[1|1]/specification/scenario/contacts",
+      "reference": "orden hist\u00f3rico",
+      "candidate": "orden del banco",
+      "reason": "misma lista de contactos en distinto orden; configuration_hash no coincide"
+    },
+    {
+      "path": "runs[1|1]/configuration_hash",
+      "reference": "d53d5a4b4d665ba61526bb024d305e7f671fd6d863e1cae26e0bf1ee1af13af9",
+      "candidate": "9030c05c21373682c12c1ffb9badaf166c6a634c12946cb35863d57407767d03",
+      "reason": "configuration_hash cambia con el orden de contactos o trace_level"
+    },
+    {
+      "path": "runs[2|2]/label",
+      "reference": "0.50 Individual",
+      "candidate": "load_1_individual",
+      "reason": "la etiqueta del banco no tiene que copiar la etiqueta hist\u00f3rica"
+    },
+    {
+      "path": "runs[2|2]/manifest/source_revision",
+      "reference": "86597493672d2ebd445993999e1940b5471222b2",
+      "candidate": "2fb9f69330da8796ec2a85c50b663c2daf90b814",
+      "reason": "procedencia de software; no entra en configuration_hash"
+    },
+    {
+      "path": "runs[2|2]/manifest/source_state",
+      "reference": "clean",
+      "candidate": "unknown",
+      "reason": "procedencia de software; no entra en configuration_hash"
+    },
+    {
+      "path": "runs[2|2]/specification/scenario/contacts",
+      "reference": "orden hist\u00f3rico",
+      "candidate": "orden del banco",
+      "reason": "misma lista de contactos en distinto orden; configuration_hash no coincide"
+    },
+    {
+      "path": "runs[2|2]/configuration_hash",
+      "reference": "2fbe4b2aa1a73c9f9c8191eb9ce52ccccc771c65beea30a48c5df82d4e7eae58",
+      "candidate": "1464aab09045ba410fc0cf7603a482aa5497b327931f35ec9bfe852fc779681b",
+      "reason": "configuration_hash cambia con el orden de contactos o trace_level"
+    },
+    {
+      "path": "runs[3|3]/label",
+      "reference": "0.50 Fixed Batch 25",
+      "candidate": "load_1_fixed_batch",
+      "reason": "la etiqueta del banco no tiene que copiar la etiqueta hist\u00f3rica"
+    },
+    {
+      "path": "runs[3|3]/manifest/source_revision",
+      "reference": "86597493672d2ebd445993999e1940b5471222b2",
+      "candidate": "2fb9f69330da8796ec2a85c50b663c2daf90b814",
+      "reason": "procedencia de software; no entra en configuration_hash"
+    },
+    {
+      "path": "runs[3|3]/manifest/source_state",
+      "reference": "clean",
+      "candidate": "unknown",
+      "reason": "procedencia de software; no entra en configuration_hash"
+    },
+    {
+      "path": "runs[3|3]/specification/scenario/contacts",
+      "reference": "orden hist\u00f3rico",
+      "candidate": "orden del banco",
+      "reason": "misma lista de contactos en distinto orden; configuration_hash no coincide"
+    },
+    {
+      "path": "runs[3|3]/configuration_hash",
+      "reference": "2cf593e0e9661fc4af7db8017fc6af41d0d8a01553c6a9f3007a9edd5411bc14",
+      "candidate": "c453225330143d296e4a4be10a6c18e4aad359f94f88b9145bd8847717e99397",
+      "reason": "configuration_hash cambia con el orden de contactos o trace_level"
+    },
+    {
+      "path": "runs[4|4]/label",
+      "reference": "0.75 Individual",
+      "candidate": "load_2_individual",
+      "reason": "la etiqueta del banco no tiene que copiar la etiqueta hist\u00f3rica"
+    },
+    {
+      "path": "runs[4|4]/manifest/source_revision",
+      "reference": "86597493672d2ebd445993999e1940b5471222b2",
+      "candidate": "2fb9f69330da8796ec2a85c50b663c2daf90b814",
+      "reason": "procedencia de software; no entra en configuration_hash"
+    },
+    {
+      "path": "runs[4|4]/manifest/source_state",
+      "reference": "clean",
+      "candidate": "unknown",
+      "reason": "procedencia de software; no entra en configuration_hash"
+    },
+    {
+      "path": "runs[4|4]/specification/scenario/contacts",
+      "reference": "orden hist\u00f3rico",
+      "candidate": "orden del banco",
+      "reason": "misma lista de contactos en distinto orden; configuration_hash no coincide"
+    },
+    {
+      "path": "runs[4|4]/configuration_hash",
+      "reference": "987f748c051643b0324313d903c3fc67dd1798cc6b057ef0963c52a6c67a780f",
+      "candidate": "1c5b6fff6d9ec32997c4484fb23b76700ab8382c987bfb7108291d44d2b81e1a",
+      "reason": "configuration_hash cambia con el orden de contactos o trace_level"
+    },
+    {
+      "path": "runs[5|5]/label",
+      "reference": "0.75 Fixed Batch 25",
+      "candidate": "load_2_fixed_batch",
+      "reason": "la etiqueta del banco no tiene que copiar la etiqueta hist\u00f3rica"
+    },
+    {
+      "path": "runs[5|5]/manifest/source_revision",
+      "reference": "86597493672d2ebd445993999e1940b5471222b2",
+      "candidate": "2fb9f69330da8796ec2a85c50b663c2daf90b814",
+      "reason": "procedencia de software; no entra en configuration_hash"
+    },
+    {
+      "path": "runs[5|5]/manifest/source_state",
+      "reference": "clean",
+      "candidate": "unknown",
+      "reason": "procedencia de software; no entra en configuration_hash"
+    },
+    {
+      "path": "runs[5|5]/specification/scenario/contacts",
+      "reference": "orden hist\u00f3rico",
+      "candidate": "orden del banco",
+      "reason": "misma lista de contactos en distinto orden; configuration_hash no coincide"
+    },
+    {
+      "path": "runs[5|5]/configuration_hash",
+      "reference": "93c2da9495e0c43fba6ac29d618c17dfc494a3bbe3ac8a28925cb084c8ae1984",
+      "candidate": "09021791657a3d1e9b69defd004468deb60bb58349d747f3ef2102f3c01c6b3a",
+      "reason": "configuration_hash cambia con el orden de contactos o trace_level"
+    },
+    {
+      "path": "runs[6|6]/label",
+      "reference": "0.90 Individual",
+      "candidate": "load_3_individual",
+      "reason": "la etiqueta del banco no tiene que copiar la etiqueta hist\u00f3rica"
+    },
+    {
+      "path": "runs[6|6]/manifest/source_revision",
+      "reference": "86597493672d2ebd445993999e1940b5471222b2",
+      "candidate": "2fb9f69330da8796ec2a85c50b663c2daf90b814",
+      "reason": "procedencia de software; no entra en configuration_hash"
+    },
+    {
+      "path": "runs[6|6]/manifest/source_state",
+      "reference": "clean",
+      "candidate": "unknown",
+      "reason": "procedencia de software; no entra en configuration_hash"
+    },
+    {
+      "path": "runs[6|6]/specification/scenario/contacts",
+      "reference": "orden hist\u00f3rico",
+      "candidate": "orden del banco",
+      "reason": "misma lista de contactos en distinto orden; configuration_hash no coincide"
+    },
+    {
+      "path": "runs[6|6]/configuration_hash",
+      "reference": "e436e7c3c1a501bb163df825f7b35dd89da5b378fe4cdaaee12800cb4fa4e2f3",
+      "candidate": "4b721f5cfba56e9b8e9b615bbe41523dca806ea3d939e4a9f632089df67aa7ed",
+      "reason": "configuration_hash cambia con el orden de contactos o trace_level"
+    },
+    {
+      "path": "runs[7|7]/label",
+      "reference": "0.90 Fixed Batch 25",
+      "candidate": "load_3_fixed_batch",
+      "reason": "la etiqueta del banco no tiene que copiar la etiqueta hist\u00f3rica"
+    },
+    {
+      "path": "runs[7|7]/manifest/source_revision",
+      "reference": "86597493672d2ebd445993999e1940b5471222b2",
+      "candidate": "2fb9f69330da8796ec2a85c50b663c2daf90b814",
+      "reason": "procedencia de software; no entra en configuration_hash"
+    },
+    {
+      "path": "runs[7|7]/manifest/source_state",
+      "reference": "clean",
+      "candidate": "unknown",
+      "reason": "procedencia de software; no entra en configuration_hash"
+    },
+    {
+      "path": "runs[7|7]/specification/scenario/contacts",
+      "reference": "orden hist\u00f3rico",
+      "candidate": "orden del banco",
+      "reason": "misma lista de contactos en distinto orden; configuration_hash no coincide"
+    },
+    {
+      "path": "runs[7|7]/configuration_hash",
+      "reference": "cc803c214b1619deb4d0e816aa39f72c9235a04f024380cf5e2ff59e9f340b61",
+      "candidate": "a0d21bb14ca6350fe854f1b7ae85de13bd1dddc46001dc27ceff790d34fd87ce",
+      "reason": "configuration_hash cambia con el orden de contactos o trace_level"
+    },
+    {
+      "path": "runs[8|8]/label",
+      "reference": "1.00 Individual",
+      "candidate": "load_4_individual",
+      "reason": "la etiqueta del banco no tiene que copiar la etiqueta hist\u00f3rica"
+    },
+    {
+      "path": "runs[8|8]/manifest/source_revision",
+      "reference": "86597493672d2ebd445993999e1940b5471222b2",
+      "candidate": "2fb9f69330da8796ec2a85c50b663c2daf90b814",
+      "reason": "procedencia de software; no entra en configuration_hash"
+    },
+    {
+      "path": "runs[8|8]/manifest/source_state",
+      "reference": "clean",
+      "candidate": "unknown",
+      "reason": "procedencia de software; no entra en configuration_hash"
+    },
+    {
+      "path": "runs[8|8]/specification/scenario/contacts",
+      "reference": "orden hist\u00f3rico",
+      "candidate": "orden del banco",
+      "reason": "misma lista de contactos en distinto orden; configuration_hash no coincide"
+    },
+    {
+      "path": "runs[8|8]/configuration_hash",
+      "reference": "07c280a2c85ae8918d681ed7d5ab2df7f2203369680eb5a572f6d3edf7ae35a3",
+      "candidate": "6b38793eed4759923e8ecfc66ed19cd51fbd5651f3d0b74964649fb74142aaa7",
+      "reason": "configuration_hash cambia con el orden de contactos o trace_level"
+    },
+    {
+      "path": "runs[9|9]/label",
+      "reference": "1.00 Fixed Batch 25",
+      "candidate": "load_4_fixed_batch",
+      "reason": "la etiqueta del banco no tiene que copiar la etiqueta hist\u00f3rica"
+    },
+    {
+      "path": "runs[9|9]/manifest/source_revision",
+      "reference": "86597493672d2ebd445993999e1940b5471222b2",
+      "candidate": "2fb9f69330da8796ec2a85c50b663c2daf90b814",
+      "reason": "procedencia de software; no entra en configuration_hash"
+    },
+    {
+      "path": "runs[9|9]/manifest/source_state",
+      "reference": "clean",
+      "candidate": "unknown",
+      "reason": "procedencia de software; no entra en configuration_hash"
+    },
+    {
+      "path": "runs[9|9]/specification/scenario/contacts",
+      "reference": "orden hist\u00f3rico",
+      "candidate": "orden del banco",
+      "reason": "misma lista de contactos en distinto orden; configuration_hash no coincide"
+    },
+    {
+      "path": "runs[9|9]/configuration_hash",
+      "reference": "7aa452ff67abcedd7c5ddb7c7568268e3c2a71e9003e977b2aadebc100b3a8cf",
+      "candidate": "94e650f44280e7d5b348df095d8fcc8391cff3d6fd19e5da3741c87b188628a8",
+      "reason": "configuration_hash cambia con el orden de contactos o trace_level"
+    },
+    {
+      "path": "runs[10|10]/label",
+      "reference": "1.20 Individual",
+      "candidate": "load_5_individual",
+      "reason": "la etiqueta del banco no tiene que copiar la etiqueta hist\u00f3rica"
+    },
+    {
+      "path": "runs[10|10]/manifest/source_revision",
+      "reference": "86597493672d2ebd445993999e1940b5471222b2",
+      "candidate": "2fb9f69330da8796ec2a85c50b663c2daf90b814",
+      "reason": "procedencia de software; no entra en configuration_hash"
+    },
+    {
+      "path": "runs[10|10]/manifest/source_state",
+      "reference": "clean",
+      "candidate": "unknown",
+      "reason": "procedencia de software; no entra en configuration_hash"
+    },
+    {
+      "path": "runs[10|10]/specification/scenario/contacts",
+      "reference": "orden hist\u00f3rico",
+      "candidate": "orden del banco",
+      "reason": "misma lista de contactos en distinto orden; configuration_hash no coincide"
+    },
+    {
+      "path": "runs[10|10]/configuration_hash",
+      "reference": "919e45fedcd67ab25c4903c4d0d0163f503ed006ffa57ea3b714cc0962de3c72",
+      "candidate": "95fa9f44ee99703aa7d21457d8671922d3d55acc8d2cb069ed513eaee26447b1",
+      "reason": "configuration_hash cambia con el orden de contactos o trace_level"
+    },
+    {
+      "path": "runs[11|11]/label",
+      "reference": "1.20 Fixed Batch 25",
+      "candidate": "load_5_fixed_batch",
+      "reason": "la etiqueta del banco no tiene que copiar la etiqueta hist\u00f3rica"
+    },
+    {
+      "path": "runs[11|11]/manifest/source_revision",
+      "reference": "86597493672d2ebd445993999e1940b5471222b2",
+      "candidate": "2fb9f69330da8796ec2a85c50b663c2daf90b814",
+      "reason": "procedencia de software; no entra en configuration_hash"
+    },
+    {
+      "path": "runs[11|11]/manifest/source_state",
+      "reference": "clean",
+      "candidate": "unknown",
+      "reason": "procedencia de software; no entra en configuration_hash"
+    },
+    {
+      "path": "runs[11|11]/specification/scenario/contacts",
+      "reference": "orden hist\u00f3rico",
+      "candidate": "orden del banco",
+      "reason": "misma lista de contactos en distinto orden; configuration_hash no coincide"
+    },
+    {
+      "path": "runs[11|11]/configuration_hash",
+      "reference": "6aefc9bc6d808e33347f9d6050ada58979bdc0eed3a3e5956235b02f5dbfd2ce",
+      "candidate": "6027a872e3ea8bad58799a0e4d68b38efbb34b61818210b514ae710c09ade97b",
+      "reason": "configuration_hash cambia con el orden de contactos o trace_level"
+    },
+    {
+      "path": "campaign/campaign_id",
+      "reference": "e2-offered-load",
+      "candidate": "e2-experiment-bank-v1",
+      "reason": "el banco V2 usa su propio identificador de campa\u00f1a"
+    },
+    {
+      "path": "campaign/campaign_identity",
+      "reference": "d66bf23b-6392-5e01-b9c5-c0531c098d9d",
+      "candidate": "9a58893e-b5b0-56ae-a5c4-76b4dd22146b",
+      "reason": "la identidad de campa\u00f1a del banco no replica la hist\u00f3rica"
+    },
+    {
+      "path": "campaign/description",
+      "reference": "E2 \u2014 efecto de la carga ofrecida. \u00bfC\u00f3mo cambia el comportamiento de la aplicaci\u00f3n cuando la carga de telemetr\u00eda ofrecida se acerca a la capacidad de comunicaci\u00f3n disponible y la supera?",
+      "candidate": "E2 configurable resuelto desde el banco experimental v1. No es el dise\u00f1o oficial de E2.",
+      "reason": "el texto de campa\u00f1a puede diferir sin cambiar los par\u00e1metros"
+    },
+    {
+      "path": "campaign/source_revision",
+      "reference": "86597493672d2ebd445993999e1940b5471222b2",
+      "candidate": "2fb9f69330da8796ec2a85c50b663c2daf90b814",
+      "reason": "la revisi\u00f3n ejecutada no es la revisi\u00f3n que produjo RC1"
+    },
+    {
+      "path": "campaign/source_state",
+      "reference": "clean",
+      "candidate": "unknown",
+      "reason": "la imagen de desarrollo no demuestra un \u00e1rbol clean"
+    }
+  ],
+  "missing_fields": [],
+  "coverage_limits": [
+    {
+      "path": "runs[0|0]/metrics/contacts/items",
+      "reference": null,
+      "candidate": {
+        "length": 32,
+        "head": [
+          {
+            "actual_capacity_bytes": "20400000.0",
+            "actual_end_sim": "6300.0",
+            "contact_id": "alessi-earth-relay-01",
+            "data_rate_bps": 32000,
+            "destination": "RELAY",
+            "forced_cut": false,
+            "planned_capacity_bytes": "20400000.0",
+            "planned_end_sim": "6300.0",
+            "planned_start_sim": "1200.0",
+            "source": "EARTH",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "20400000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "1275000000.0",
+            "actual_end_sim": "6300.0",
+            "contact_id": "alessi-relay-earth-01",
+            "data_rate_bps": 2000000,
+            "destination": "EARTH",
+            "forced_cut": false,
+            "planned_capacity_bytes": "1275000000.0",
+            "planned_end_sim": "6300.0",
+            "planned_start_sim": "1200.0",
+            "source": "RELAY",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "1275000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "6000000.0",
+            "actual_end_sim": "9600.0",
+            "contact_id": "alessi-earth-relay-02",
+            "data_rate_bps": 32000,
+            "destination": "RELAY",
+            "forced_cut": false,
+            "planned_capacity_bytes": "6000000.0",
+            "planned_end_sim": "9600.0",
+            "planned_start_sim": "8100.0",
+            "source": "EARTH",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "6000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "375000000.0",
+            "actual_end_sim": "9600.0",
+            "contact_id": "alessi-relay-earth-02",
+            "data_rate_bps": 2000000,
+            "destination": "EARTH",
+            "forced_cut": false,
+            "planned_capacity_bytes": "375000000.0",
+            "planned_end_sim": "9600.0",
+            "planned_start_sim": "8100.0",
+            "source": "RELAY",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "375000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          }
+        ]
+      },
+      "reason": "campo del candidato que RC1 no public\u00f3"
+    },
+    {
+      "path": "runs[0|0]/events",
+      "reference": "91d61f5b2c6156cdcf9e1ccbb17fb71f5be1c0417e2c05f9206550d17f8f0c13",
+      "candidate": null,
+      "reason": "el candidato no trae eventos; la huella publicada se compara, no se recalcula"
+    },
+    {
+      "path": "runs[1|1]/metrics/contacts/items",
+      "reference": null,
+      "candidate": {
+        "length": 32,
+        "head": [
+          {
+            "actual_capacity_bytes": "20400000.0",
+            "actual_end_sim": "6300.0",
+            "contact_id": "alessi-earth-relay-01",
+            "data_rate_bps": 32000,
+            "destination": "RELAY",
+            "forced_cut": false,
+            "planned_capacity_bytes": "20400000.0",
+            "planned_end_sim": "6300.0",
+            "planned_start_sim": "1200.0",
+            "source": "EARTH",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "20400000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "1275000000.0",
+            "actual_end_sim": "6300.0",
+            "contact_id": "alessi-relay-earth-01",
+            "data_rate_bps": 2000000,
+            "destination": "EARTH",
+            "forced_cut": false,
+            "planned_capacity_bytes": "1275000000.0",
+            "planned_end_sim": "6300.0",
+            "planned_start_sim": "1200.0",
+            "source": "RELAY",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "1275000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "6000000.0",
+            "actual_end_sim": "9600.0",
+            "contact_id": "alessi-earth-relay-02",
+            "data_rate_bps": 32000,
+            "destination": "RELAY",
+            "forced_cut": false,
+            "planned_capacity_bytes": "6000000.0",
+            "planned_end_sim": "9600.0",
+            "planned_start_sim": "8100.0",
+            "source": "EARTH",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "6000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "375000000.0",
+            "actual_end_sim": "9600.0",
+            "contact_id": "alessi-relay-earth-02",
+            "data_rate_bps": 2000000,
+            "destination": "EARTH",
+            "forced_cut": false,
+            "planned_capacity_bytes": "375000000.0",
+            "planned_end_sim": "9600.0",
+            "planned_start_sim": "8100.0",
+            "source": "RELAY",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "375000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          }
+        ]
+      },
+      "reason": "campo del candidato que RC1 no public\u00f3"
+    },
+    {
+      "path": "runs[1|1]/events",
+      "reference": "91d61f5b2c6156cdcf9e1ccbb17fb71f5be1c0417e2c05f9206550d17f8f0c13",
+      "candidate": null,
+      "reason": "el candidato no trae eventos; la huella publicada se compara, no se recalcula"
+    },
+    {
+      "path": "runs[2|2]/metrics/contacts/items",
+      "reference": null,
+      "candidate": {
+        "length": 32,
+        "head": [
+          {
+            "actual_capacity_bytes": "20400000.0",
+            "actual_end_sim": "6300.0",
+            "contact_id": "alessi-earth-relay-01",
+            "data_rate_bps": 32000,
+            "destination": "RELAY",
+            "forced_cut": false,
+            "planned_capacity_bytes": "20400000.0",
+            "planned_end_sim": "6300.0",
+            "planned_start_sim": "1200.0",
+            "source": "EARTH",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "20400000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "1275000000.0",
+            "actual_end_sim": "6300.0",
+            "contact_id": "alessi-relay-earth-01",
+            "data_rate_bps": 2000000,
+            "destination": "EARTH",
+            "forced_cut": false,
+            "planned_capacity_bytes": "1275000000.0",
+            "planned_end_sim": "6300.0",
+            "planned_start_sim": "1200.0",
+            "source": "RELAY",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "1275000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "6000000.0",
+            "actual_end_sim": "9600.0",
+            "contact_id": "alessi-earth-relay-02",
+            "data_rate_bps": 32000,
+            "destination": "RELAY",
+            "forced_cut": false,
+            "planned_capacity_bytes": "6000000.0",
+            "planned_end_sim": "9600.0",
+            "planned_start_sim": "8100.0",
+            "source": "EARTH",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "6000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "375000000.0",
+            "actual_end_sim": "9600.0",
+            "contact_id": "alessi-relay-earth-02",
+            "data_rate_bps": 2000000,
+            "destination": "EARTH",
+            "forced_cut": false,
+            "planned_capacity_bytes": "375000000.0",
+            "planned_end_sim": "9600.0",
+            "planned_start_sim": "8100.0",
+            "source": "RELAY",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "375000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          }
+        ]
+      },
+      "reason": "campo del candidato que RC1 no public\u00f3"
+    },
+    {
+      "path": "runs[2|2]/events",
+      "reference": "0088a0f46bf523cc7632b109baa56a7534f492afe93f8f094321542502d0d8c9",
+      "candidate": null,
+      "reason": "el candidato no trae eventos; la huella publicada se compara, no se recalcula"
+    },
+    {
+      "path": "runs[3|3]/metrics/contacts/items",
+      "reference": null,
+      "candidate": {
+        "length": 32,
+        "head": [
+          {
+            "actual_capacity_bytes": "20400000.0",
+            "actual_end_sim": "6300.0",
+            "contact_id": "alessi-earth-relay-01",
+            "data_rate_bps": 32000,
+            "destination": "RELAY",
+            "forced_cut": false,
+            "planned_capacity_bytes": "20400000.0",
+            "planned_end_sim": "6300.0",
+            "planned_start_sim": "1200.0",
+            "source": "EARTH",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "20400000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "1275000000.0",
+            "actual_end_sim": "6300.0",
+            "contact_id": "alessi-relay-earth-01",
+            "data_rate_bps": 2000000,
+            "destination": "EARTH",
+            "forced_cut": false,
+            "planned_capacity_bytes": "1275000000.0",
+            "planned_end_sim": "6300.0",
+            "planned_start_sim": "1200.0",
+            "source": "RELAY",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "1275000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "6000000.0",
+            "actual_end_sim": "9600.0",
+            "contact_id": "alessi-earth-relay-02",
+            "data_rate_bps": 32000,
+            "destination": "RELAY",
+            "forced_cut": false,
+            "planned_capacity_bytes": "6000000.0",
+            "planned_end_sim": "9600.0",
+            "planned_start_sim": "8100.0",
+            "source": "EARTH",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "6000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "375000000.0",
+            "actual_end_sim": "9600.0",
+            "contact_id": "alessi-relay-earth-02",
+            "data_rate_bps": 2000000,
+            "destination": "EARTH",
+            "forced_cut": false,
+            "planned_capacity_bytes": "375000000.0",
+            "planned_end_sim": "9600.0",
+            "planned_start_sim": "8100.0",
+            "source": "RELAY",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "375000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          }
+        ]
+      },
+      "reason": "campo del candidato que RC1 no public\u00f3"
+    },
+    {
+      "path": "runs[3|3]/events",
+      "reference": "0088a0f46bf523cc7632b109baa56a7534f492afe93f8f094321542502d0d8c9",
+      "candidate": null,
+      "reason": "el candidato no trae eventos; la huella publicada se compara, no se recalcula"
+    },
+    {
+      "path": "runs[4|4]/metrics/contacts/items",
+      "reference": null,
+      "candidate": {
+        "length": 32,
+        "head": [
+          {
+            "actual_capacity_bytes": "20400000.0",
+            "actual_end_sim": "6300.0",
+            "contact_id": "alessi-earth-relay-01",
+            "data_rate_bps": 32000,
+            "destination": "RELAY",
+            "forced_cut": false,
+            "planned_capacity_bytes": "20400000.0",
+            "planned_end_sim": "6300.0",
+            "planned_start_sim": "1200.0",
+            "source": "EARTH",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "20400000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "1275000000.0",
+            "actual_end_sim": "6300.0",
+            "contact_id": "alessi-relay-earth-01",
+            "data_rate_bps": 2000000,
+            "destination": "EARTH",
+            "forced_cut": false,
+            "planned_capacity_bytes": "1275000000.0",
+            "planned_end_sim": "6300.0",
+            "planned_start_sim": "1200.0",
+            "source": "RELAY",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "1275000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "6000000.0",
+            "actual_end_sim": "9600.0",
+            "contact_id": "alessi-earth-relay-02",
+            "data_rate_bps": 32000,
+            "destination": "RELAY",
+            "forced_cut": false,
+            "planned_capacity_bytes": "6000000.0",
+            "planned_end_sim": "9600.0",
+            "planned_start_sim": "8100.0",
+            "source": "EARTH",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "6000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "375000000.0",
+            "actual_end_sim": "9600.0",
+            "contact_id": "alessi-relay-earth-02",
+            "data_rate_bps": 2000000,
+            "destination": "EARTH",
+            "forced_cut": false,
+            "planned_capacity_bytes": "375000000.0",
+            "planned_end_sim": "9600.0",
+            "planned_start_sim": "8100.0",
+            "source": "RELAY",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "375000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          }
+        ]
+      },
+      "reason": "campo del candidato que RC1 no public\u00f3"
+    },
+    {
+      "path": "runs[4|4]/events",
+      "reference": "c8a33090e419485b05146c589807d02a0bfbbbcb9be9ccf3a9677d43e36b85c8",
+      "candidate": null,
+      "reason": "el candidato no trae eventos; la huella publicada se compara, no se recalcula"
+    },
+    {
+      "path": "runs[5|5]/metrics/contacts/items",
+      "reference": null,
+      "candidate": {
+        "length": 32,
+        "head": [
+          {
+            "actual_capacity_bytes": "20400000.0",
+            "actual_end_sim": "6300.0",
+            "contact_id": "alessi-earth-relay-01",
+            "data_rate_bps": 32000,
+            "destination": "RELAY",
+            "forced_cut": false,
+            "planned_capacity_bytes": "20400000.0",
+            "planned_end_sim": "6300.0",
+            "planned_start_sim": "1200.0",
+            "source": "EARTH",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "20400000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "1275000000.0",
+            "actual_end_sim": "6300.0",
+            "contact_id": "alessi-relay-earth-01",
+            "data_rate_bps": 2000000,
+            "destination": "EARTH",
+            "forced_cut": false,
+            "planned_capacity_bytes": "1275000000.0",
+            "planned_end_sim": "6300.0",
+            "planned_start_sim": "1200.0",
+            "source": "RELAY",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "1275000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "6000000.0",
+            "actual_end_sim": "9600.0",
+            "contact_id": "alessi-earth-relay-02",
+            "data_rate_bps": 32000,
+            "destination": "RELAY",
+            "forced_cut": false,
+            "planned_capacity_bytes": "6000000.0",
+            "planned_end_sim": "9600.0",
+            "planned_start_sim": "8100.0",
+            "source": "EARTH",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "6000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "375000000.0",
+            "actual_end_sim": "9600.0",
+            "contact_id": "alessi-relay-earth-02",
+            "data_rate_bps": 2000000,
+            "destination": "EARTH",
+            "forced_cut": false,
+            "planned_capacity_bytes": "375000000.0",
+            "planned_end_sim": "9600.0",
+            "planned_start_sim": "8100.0",
+            "source": "RELAY",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "375000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          }
+        ]
+      },
+      "reason": "campo del candidato que RC1 no public\u00f3"
+    },
+    {
+      "path": "runs[5|5]/events",
+      "reference": "c8a33090e419485b05146c589807d02a0bfbbbcb9be9ccf3a9677d43e36b85c8",
+      "candidate": null,
+      "reason": "el candidato no trae eventos; la huella publicada se compara, no se recalcula"
+    },
+    {
+      "path": "runs[6|6]/metrics/contacts/items",
+      "reference": null,
+      "candidate": {
+        "length": 32,
+        "head": [
+          {
+            "actual_capacity_bytes": "20400000.0",
+            "actual_end_sim": "6300.0",
+            "contact_id": "alessi-earth-relay-01",
+            "data_rate_bps": 32000,
+            "destination": "RELAY",
+            "forced_cut": false,
+            "planned_capacity_bytes": "20400000.0",
+            "planned_end_sim": "6300.0",
+            "planned_start_sim": "1200.0",
+            "source": "EARTH",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "20400000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "1275000000.0",
+            "actual_end_sim": "6300.0",
+            "contact_id": "alessi-relay-earth-01",
+            "data_rate_bps": 2000000,
+            "destination": "EARTH",
+            "forced_cut": false,
+            "planned_capacity_bytes": "1275000000.0",
+            "planned_end_sim": "6300.0",
+            "planned_start_sim": "1200.0",
+            "source": "RELAY",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "1275000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "6000000.0",
+            "actual_end_sim": "9600.0",
+            "contact_id": "alessi-earth-relay-02",
+            "data_rate_bps": 32000,
+            "destination": "RELAY",
+            "forced_cut": false,
+            "planned_capacity_bytes": "6000000.0",
+            "planned_end_sim": "9600.0",
+            "planned_start_sim": "8100.0",
+            "source": "EARTH",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "6000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "375000000.0",
+            "actual_end_sim": "9600.0",
+            "contact_id": "alessi-relay-earth-02",
+            "data_rate_bps": 2000000,
+            "destination": "EARTH",
+            "forced_cut": false,
+            "planned_capacity_bytes": "375000000.0",
+            "planned_end_sim": "9600.0",
+            "planned_start_sim": "8100.0",
+            "source": "RELAY",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "375000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          }
+        ]
+      },
+      "reason": "campo del candidato que RC1 no public\u00f3"
+    },
+    {
+      "path": "runs[6|6]/events",
+      "reference": "daf2e051ebcdd35b987f547472f556ff1070a8a65fa397516b8fc14e85fed5b8",
+      "candidate": null,
+      "reason": "el candidato no trae eventos; la huella publicada se compara, no se recalcula"
+    },
+    {
+      "path": "runs[7|7]/metrics/contacts/items",
+      "reference": null,
+      "candidate": {
+        "length": 32,
+        "head": [
+          {
+            "actual_capacity_bytes": "20400000.0",
+            "actual_end_sim": "6300.0",
+            "contact_id": "alessi-earth-relay-01",
+            "data_rate_bps": 32000,
+            "destination": "RELAY",
+            "forced_cut": false,
+            "planned_capacity_bytes": "20400000.0",
+            "planned_end_sim": "6300.0",
+            "planned_start_sim": "1200.0",
+            "source": "EARTH",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "20400000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "1275000000.0",
+            "actual_end_sim": "6300.0",
+            "contact_id": "alessi-relay-earth-01",
+            "data_rate_bps": 2000000,
+            "destination": "EARTH",
+            "forced_cut": false,
+            "planned_capacity_bytes": "1275000000.0",
+            "planned_end_sim": "6300.0",
+            "planned_start_sim": "1200.0",
+            "source": "RELAY",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "1275000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "6000000.0",
+            "actual_end_sim": "9600.0",
+            "contact_id": "alessi-earth-relay-02",
+            "data_rate_bps": 32000,
+            "destination": "RELAY",
+            "forced_cut": false,
+            "planned_capacity_bytes": "6000000.0",
+            "planned_end_sim": "9600.0",
+            "planned_start_sim": "8100.0",
+            "source": "EARTH",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "6000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "375000000.0",
+            "actual_end_sim": "9600.0",
+            "contact_id": "alessi-relay-earth-02",
+            "data_rate_bps": 2000000,
+            "destination": "EARTH",
+            "forced_cut": false,
+            "planned_capacity_bytes": "375000000.0",
+            "planned_end_sim": "9600.0",
+            "planned_start_sim": "8100.0",
+            "source": "RELAY",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "375000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          }
+        ]
+      },
+      "reason": "campo del candidato que RC1 no public\u00f3"
+    },
+    {
+      "path": "runs[7|7]/events",
+      "reference": "daf2e051ebcdd35b987f547472f556ff1070a8a65fa397516b8fc14e85fed5b8",
+      "candidate": null,
+      "reason": "el candidato no trae eventos; la huella publicada se compara, no se recalcula"
+    },
+    {
+      "path": "runs[8|8]/metrics/contacts/items",
+      "reference": null,
+      "candidate": {
+        "length": 32,
+        "head": [
+          {
+            "actual_capacity_bytes": "20400000.0",
+            "actual_end_sim": "6300.0",
+            "contact_id": "alessi-earth-relay-01",
+            "data_rate_bps": 32000,
+            "destination": "RELAY",
+            "forced_cut": false,
+            "planned_capacity_bytes": "20400000.0",
+            "planned_end_sim": "6300.0",
+            "planned_start_sim": "1200.0",
+            "source": "EARTH",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "20400000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "1275000000.0",
+            "actual_end_sim": "6300.0",
+            "contact_id": "alessi-relay-earth-01",
+            "data_rate_bps": 2000000,
+            "destination": "EARTH",
+            "forced_cut": false,
+            "planned_capacity_bytes": "1275000000.0",
+            "planned_end_sim": "6300.0",
+            "planned_start_sim": "1200.0",
+            "source": "RELAY",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "1275000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "6000000.0",
+            "actual_end_sim": "9600.0",
+            "contact_id": "alessi-earth-relay-02",
+            "data_rate_bps": 32000,
+            "destination": "RELAY",
+            "forced_cut": false,
+            "planned_capacity_bytes": "6000000.0",
+            "planned_end_sim": "9600.0",
+            "planned_start_sim": "8100.0",
+            "source": "EARTH",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "6000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "375000000.0",
+            "actual_end_sim": "9600.0",
+            "contact_id": "alessi-relay-earth-02",
+            "data_rate_bps": 2000000,
+            "destination": "EARTH",
+            "forced_cut": false,
+            "planned_capacity_bytes": "375000000.0",
+            "planned_end_sim": "9600.0",
+            "planned_start_sim": "8100.0",
+            "source": "RELAY",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "375000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          }
+        ]
+      },
+      "reason": "campo del candidato que RC1 no public\u00f3"
+    },
+    {
+      "path": "runs[8|8]/events",
+      "reference": "c0820bd906595c5735d122089b661c3b624d3536c743c336abce47e32ecc1a6c",
+      "candidate": null,
+      "reason": "el candidato no trae eventos; la huella publicada se compara, no se recalcula"
+    },
+    {
+      "path": "runs[9|9]/metrics/contacts/items",
+      "reference": null,
+      "candidate": {
+        "length": 32,
+        "head": [
+          {
+            "actual_capacity_bytes": "20400000.0",
+            "actual_end_sim": "6300.0",
+            "contact_id": "alessi-earth-relay-01",
+            "data_rate_bps": 32000,
+            "destination": "RELAY",
+            "forced_cut": false,
+            "planned_capacity_bytes": "20400000.0",
+            "planned_end_sim": "6300.0",
+            "planned_start_sim": "1200.0",
+            "source": "EARTH",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "20400000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "1275000000.0",
+            "actual_end_sim": "6300.0",
+            "contact_id": "alessi-relay-earth-01",
+            "data_rate_bps": 2000000,
+            "destination": "EARTH",
+            "forced_cut": false,
+            "planned_capacity_bytes": "1275000000.0",
+            "planned_end_sim": "6300.0",
+            "planned_start_sim": "1200.0",
+            "source": "RELAY",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "1275000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "6000000.0",
+            "actual_end_sim": "9600.0",
+            "contact_id": "alessi-earth-relay-02",
+            "data_rate_bps": 32000,
+            "destination": "RELAY",
+            "forced_cut": false,
+            "planned_capacity_bytes": "6000000.0",
+            "planned_end_sim": "9600.0",
+            "planned_start_sim": "8100.0",
+            "source": "EARTH",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "6000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "375000000.0",
+            "actual_end_sim": "9600.0",
+            "contact_id": "alessi-relay-earth-02",
+            "data_rate_bps": 2000000,
+            "destination": "EARTH",
+            "forced_cut": false,
+            "planned_capacity_bytes": "375000000.0",
+            "planned_end_sim": "9600.0",
+            "planned_start_sim": "8100.0",
+            "source": "RELAY",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "375000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          }
+        ]
+      },
+      "reason": "campo del candidato que RC1 no public\u00f3"
+    },
+    {
+      "path": "runs[9|9]/events",
+      "reference": "c0820bd906595c5735d122089b661c3b624d3536c743c336abce47e32ecc1a6c",
+      "candidate": null,
+      "reason": "el candidato no trae eventos; la huella publicada se compara, no se recalcula"
+    },
+    {
+      "path": "runs[10|10]/metrics/contacts/items",
+      "reference": null,
+      "candidate": {
+        "length": 32,
+        "head": [
+          {
+            "actual_capacity_bytes": "20400000.0",
+            "actual_end_sim": "6300.0",
+            "contact_id": "alessi-earth-relay-01",
+            "data_rate_bps": 32000,
+            "destination": "RELAY",
+            "forced_cut": false,
+            "planned_capacity_bytes": "20400000.0",
+            "planned_end_sim": "6300.0",
+            "planned_start_sim": "1200.0",
+            "source": "EARTH",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "20400000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "1275000000.0",
+            "actual_end_sim": "6300.0",
+            "contact_id": "alessi-relay-earth-01",
+            "data_rate_bps": 2000000,
+            "destination": "EARTH",
+            "forced_cut": false,
+            "planned_capacity_bytes": "1275000000.0",
+            "planned_end_sim": "6300.0",
+            "planned_start_sim": "1200.0",
+            "source": "RELAY",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "1275000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "6000000.0",
+            "actual_end_sim": "9600.0",
+            "contact_id": "alessi-earth-relay-02",
+            "data_rate_bps": 32000,
+            "destination": "RELAY",
+            "forced_cut": false,
+            "planned_capacity_bytes": "6000000.0",
+            "planned_end_sim": "9600.0",
+            "planned_start_sim": "8100.0",
+            "source": "EARTH",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "6000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "375000000.0",
+            "actual_end_sim": "9600.0",
+            "contact_id": "alessi-relay-earth-02",
+            "data_rate_bps": 2000000,
+            "destination": "EARTH",
+            "forced_cut": false,
+            "planned_capacity_bytes": "375000000.0",
+            "planned_end_sim": "9600.0",
+            "planned_start_sim": "8100.0",
+            "source": "RELAY",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "375000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          }
+        ]
+      },
+      "reason": "campo del candidato que RC1 no public\u00f3"
+    },
+    {
+      "path": "runs[10|10]/events",
+      "reference": "4c804d37d8af0f41c1d40db8d20ce8284cf0d54e2aa440f86ea3d540de979669",
+      "candidate": null,
+      "reason": "el candidato no trae eventos; la huella publicada se compara, no se recalcula"
+    },
+    {
+      "path": "runs[11|11]/metrics/contacts/items",
+      "reference": null,
+      "candidate": {
+        "length": 32,
+        "head": [
+          {
+            "actual_capacity_bytes": "20400000.0",
+            "actual_end_sim": "6300.0",
+            "contact_id": "alessi-earth-relay-01",
+            "data_rate_bps": 32000,
+            "destination": "RELAY",
+            "forced_cut": false,
+            "planned_capacity_bytes": "20400000.0",
+            "planned_end_sim": "6300.0",
+            "planned_start_sim": "1200.0",
+            "source": "EARTH",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "20400000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "1275000000.0",
+            "actual_end_sim": "6300.0",
+            "contact_id": "alessi-relay-earth-01",
+            "data_rate_bps": 2000000,
+            "destination": "EARTH",
+            "forced_cut": false,
+            "planned_capacity_bytes": "1275000000.0",
+            "planned_end_sim": "6300.0",
+            "planned_start_sim": "1200.0",
+            "source": "RELAY",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "1275000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "6000000.0",
+            "actual_end_sim": "9600.0",
+            "contact_id": "alessi-earth-relay-02",
+            "data_rate_bps": 32000,
+            "destination": "RELAY",
+            "forced_cut": false,
+            "planned_capacity_bytes": "6000000.0",
+            "planned_end_sim": "9600.0",
+            "planned_start_sim": "8100.0",
+            "source": "EARTH",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "6000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          },
+          {
+            "actual_capacity_bytes": "375000000.0",
+            "actual_end_sim": "9600.0",
+            "contact_id": "alessi-relay-earth-02",
+            "data_rate_bps": 2000000,
+            "destination": "EARTH",
+            "forced_cut": false,
+            "planned_capacity_bytes": "375000000.0",
+            "planned_end_sim": "9600.0",
+            "planned_start_sim": "8100.0",
+            "source": "RELAY",
+            "transmissions_completed": 0,
+            "transmissions_interrupted": 0,
+            "unused_capacity_bytes": "375000000.0",
+            "used_capacity_bytes": "0.0",
+            "utilization": "0.0"
+          }
+        ]
+      },
+      "reason": "campo del candidato que RC1 no public\u00f3"
+    },
+    {
+      "path": "runs[11|11]/events",
+      "reference": "4c804d37d8af0f41c1d40db8d20ce8284cf0d54e2aa440f86ea3d540de979669",
+      "candidate": null,
+      "reason": "el candidato no trae eventos; la huella publicada se compara, no se recalcula"
+    }
+  ],
+  "truncated": false,
+  "inputs": [
+    {
+      "role": "reference",
+      "path": "/reference/evidence/official/e2/d66bf23b-6392-5e01-b9c5-c0531c098d9d.json",
+      "sha256": "69ffa11e425747cd08a5b0d54cb60ceef72778363a77fe599cb782709af016cf"
+    },
+    {
+      "role": "candidate",
+      "path": "/out/publicacion/e2.json",
+      "sha256": "31281f60b8f1ce30d386ed26e162551af4704050a2a2b4cc51c59d0cbdf05799"
+    }
+  ],
+  "policy": {
+    "numeric": "exact decimal equality; no tolerance",
+    "contact_order": "un orden distinto de la misma lista de contactos es documental; cualquier otro campo de contacto es diferencia de configuraci\u00f3n",
+    "trace_level": "documental: entra en configuration_hash y no es factor de E1, E2 ni E3",
+    "campaign_identity": "el banco V2 puede usar otra identidad de campa\u00f1a",
+    "provenance": "source_revision y source_state no entran en configuration_hash",
+    "contacts_items": "si RC1 no public\u00f3 items, su ausencia no es una lista vac\u00eda",
+    "pass_means": "coinciden los par\u00e1metros efectivos y todas las m\u00e9tricas persistidas de RC1; no afirma igualdad del artefacto completo ni de trazas"
+  },
+  "streamed_event_verification": [
+    {
+      "candidate_index": 0,
+      "reference_index": 0,
+      "same": true,
+      "candidate": "91d61f5b2c6156cdcf9e1ccbb17fb71f5be1c0417e2c05f9206550d17f8f0c13",
+      "rc1": "91d61f5b2c6156cdcf9e1ccbb17fb71f5be1c0417e2c05f9206550d17f8f0c13"
+    },
+    {
+      "candidate_index": 1,
+      "reference_index": 1,
+      "same": true,
+      "candidate": "91d61f5b2c6156cdcf9e1ccbb17fb71f5be1c0417e2c05f9206550d17f8f0c13",
+      "rc1": "91d61f5b2c6156cdcf9e1ccbb17fb71f5be1c0417e2c05f9206550d17f8f0c13"
+    },
+    {
+      "candidate_index": 2,
+      "reference_index": 2,
+      "same": true,
+      "candidate": "0088a0f46bf523cc7632b109baa56a7534f492afe93f8f094321542502d0d8c9",
+      "rc1": "0088a0f46bf523cc7632b109baa56a7534f492afe93f8f094321542502d0d8c9"
+    },
+    {
+      "candidate_index": 3,
+      "reference_index": 3,
+      "same": true,
+      "candidate": "0088a0f46bf523cc7632b109baa56a7534f492afe93f8f094321542502d0d8c9",
+      "rc1": "0088a0f46bf523cc7632b109baa56a7534f492afe93f8f094321542502d0d8c9"
+    },
+    {
+      "candidate_index": 4,
+      "reference_index": 4,
+      "same": true,
+      "candidate": "c8a33090e419485b05146c589807d02a0bfbbbcb9be9ccf3a9677d43e36b85c8",
+      "rc1": "c8a33090e419485b05146c589807d02a0bfbbbcb9be9ccf3a9677d43e36b85c8"
+    },
+    {
+      "candidate_index": 5,
+      "reference_index": 5,
+      "same": true,
+      "candidate": "c8a33090e419485b05146c589807d02a0bfbbbcb9be9ccf3a9677d43e36b85c8",
+      "rc1": "c8a33090e419485b05146c589807d02a0bfbbbcb9be9ccf3a9677d43e36b85c8"
+    },
+    {
+      "candidate_index": 6,
+      "reference_index": 6,
+      "same": true,
+      "candidate": "daf2e051ebcdd35b987f547472f556ff1070a8a65fa397516b8fc14e85fed5b8",
+      "rc1": "daf2e051ebcdd35b987f547472f556ff1070a8a65fa397516b8fc14e85fed5b8"
+    },
+    {
+      "candidate_index": 7,
+      "reference_index": 7,
+      "same": true,
+      "candidate": "daf2e051ebcdd35b987f547472f556ff1070a8a65fa397516b8fc14e85fed5b8",
+      "rc1": "daf2e051ebcdd35b987f547472f556ff1070a8a65fa397516b8fc14e85fed5b8"
+    },
+    {
+      "candidate_index": 8,
+      "reference_index": 8,
+      "same": true,
+      "candidate": "c0820bd906595c5735d122089b661c3b624d3536c743c336abce47e32ecc1a6c",
+      "rc1": "c0820bd906595c5735d122089b661c3b624d3536c743c336abce47e32ecc1a6c"
+    },
+    {
+      "candidate_index": 9,
+      "reference_index": 9,
+      "same": true,
+      "candidate": "c0820bd906595c5735d122089b661c3b624d3536c743c336abce47e32ecc1a6c",
+      "rc1": "c0820bd906595c5735d122089b661c3b624d3536c743c336abce47e32ecc1a6c"
+    },
+    {
+      "candidate_index": 10,
+      "reference_index": 10,
+      "same": true,
+      "candidate": "4c804d37d8af0f41c1d40db8d20ce8284cf0d54e2aa440f86ea3d540de979669",
+      "rc1": "4c804d37d8af0f41c1d40db8d20ce8284cf0d54e2aa440f86ea3d540de979669"
+    },
+    {
+      "candidate_index": 11,
+      "reference_index": 11,
+      "same": true,
+      "candidate": "4c804d37d8af0f41c1d40db8d20ce8284cf0d54e2aa440f86ea3d540de979669",
+      "rc1": "4c804d37d8af0f41c1d40db8d20ce8284cf0d54e2aa440f86ea3d540de979669"
+    }
+  ],
+  "streamed_event_status": "PASS"
+}

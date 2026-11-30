@@ -7,6 +7,7 @@ La medición es siempre Individual, intento 1, aunque la corrida use Fixed Batch
 from __future__ import annotations
 
 from collections.abc import Callable
+from functools import lru_cache
 from typing import Any
 from uuid import UUID
 
@@ -16,6 +17,7 @@ from core.sync.codec import encode_telemetry_event
 from core.sync.strategy import STRATEGY_TYPE_INDIVIDUAL
 
 _PADDING_CHAR = "x"
+_MAX_CACHED_PADDING_BYTES = 64 * 1024
 
 
 class PayloadCalibrationError(ValueError):
@@ -56,7 +58,14 @@ def calibrate_individual_syncunit_payload(
             f"{target_bytes} bytes antes del padding "
             f"(tamaño codificado={empty_size})"
         )
-    payload = make_payload(_PADDING_CHAR * missing)
+    # Los eventos de una misma carga repiten unos pocos tamaños de padding.
+    # Compartir cadenas inmutables evita retener una copia por evento.
+    padding = (
+        _cached_padding(missing)
+        if missing <= _MAX_CACHED_PADDING_BYTES
+        else _PADDING_CHAR * missing
+    )
+    payload = make_payload(padding)
     final_size = _encoded_individual_size(
         event_id=event_id,
         source_id=source_id,
@@ -74,6 +83,11 @@ def calibrate_individual_syncunit_payload(
             f"final={final_size})"
         )
     return payload
+
+
+@lru_cache(maxsize=64)
+def _cached_padding(size: int) -> str:
+    return _PADDING_CHAR * size
 
 
 def _encoded_individual_size(

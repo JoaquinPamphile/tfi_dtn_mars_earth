@@ -32,20 +32,21 @@ _OBSERVABILITY = {
 _PENDING_COMPACT_MIN_LEN = 4096
 _PENDING_COMPACT_LIVE_RATIO = 0.5
 
-@dataclass
+@dataclass(slots=True)
 class _Outbox:
     state: TelemetryEventState
     last_transition_at_sim: float
     retry_count: int
+    registration_order: int
 
-@dataclass
+@dataclass(slots=True)
 class _HistoryEntry:
     state: TelemetryEventState
     at_sim: float
     ordinal: int
     attempt_id: str | None
 
-@dataclass
+@dataclass(slots=True)
 class _AttemptRecord:
     attempt: SyncAttempt
     sync_unit_id: str | None
@@ -56,6 +57,8 @@ class _SourceIndex:
     event_ids_by_sequence: list[UUID] = field(default_factory=list)
     pending_event_ids: list[UUID] = field(default_factory=list)
     pending_set: set[UUID] = field(default_factory=set)
+    eligible_orders: dict[UUID, int] = field(default_factory=dict)
+    repeated_registration: bool = False
     generated: int = 0
     pending: int = 0
     confirmed: int = 0
@@ -223,16 +226,16 @@ class FastMarsStateRepository:
         Es una consulta. No crea un intento ni aplica una política de retry.
         """
         index = self._source.get(source_id)
-        if index is None or not index.pending_set:
+        if index is None:
             return []
-        eligible: list[TelemetryEvent] = []
-        for event_id in index.pending_event_ids:
-            if event_id not in index.pending_set:
-                continue
-            if event_id in self._active_attempt_by_event:
-                continue
-            eligible.append(self._events_by_id[event_id])
-        return eligible
+        if index.repeated_registration:
+            return [
+                event for event in self.pending_events(source_id)
+                if event.event_id not in self._active_attempt_by_event
+            ]
+        # Los reintentos recuperan su posición original aunque se habiliten tarde.
+        ordered_ids = sorted(index.eligible_orders, key=index.eligible_orders.__getitem__)
+        return [self._events_by_id[event_id] for event_id in ordered_ids]
 
     def events_for_source(self, source_id: str) -> list[TelemetryEvent]:
         """Eventos según el índice de secuencia, de la posición 0 en adelante.
@@ -403,6 +406,7 @@ class FastMarsStateRepository:
             if event_id in index.pending_set:
                 index.pending_set.discard(event_id)
                 index.pending -= 1
+            index.eligible_orders.pop(event_id, None)
             index.confirmed += 1
             if index.max_confirmed_at_sim is None or at_sim > index.max_confirmed_at_sim:
                 index.max_confirmed_at_sim = at_sim
@@ -469,10 +473,14 @@ class FastMarsStateRepository:
                     self._latest_attempt_by_event[event_id] = attempt.attempt_id
             source_id = self._event_source.get(event_id)
             if source_id is not None:
+                index = self._source[source_id]
                 if attempt.status in ACTIVE_ATTEMPT_STATUSES:
                     self._active_attempt_by_event[event_id] = attempt.attempt_id
+                    index.eligible_orders.pop(event_id, None)
                 elif self._active_attempt_by_event.get(event_id) == attempt.attempt_id:
                     del self._active_attempt_by_event[event_id]
+                    if event_id in index.pending_set:
+                        index.eligible_orders[event_id] = self._outbox[event_id].registration_order
                 self._update_in_flight(
                     source_id,
                     event_id,
@@ -562,6 +570,7 @@ class FastMarsStateRepository:
             state=TelemetryEventState.PENDING,
             last_transition_at_sim=event.generated_at_sim,
             retry_count=0,
+            registration_order=index.generated,
         )
         self._history[event.event_id] = [
             _HistoryEntry(
@@ -572,8 +581,12 @@ class FastMarsStateRepository:
             )
             for ordinal, state in enumerate(_COMMIT_STATES)
         ]
+        # Un alta múltiple con un ID repetido conserva la multiplicidad histórica.
+        if event.event_id in index.pending_set:
+            index.repeated_registration = True
         index.pending_event_ids.append(event.event_id)
         index.pending_set.add(event.event_id)
+        index.eligible_orders[event.event_id] = index.generated
         index.generated += 1
         index.pending += 1
         if (

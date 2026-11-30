@@ -1,0 +1,60 @@
+{
+  "schema_version": 2,
+  "seed": 1,
+  "scenario": {
+    "id": "orbit-a-scientific",
+    "horizon_seconds": 86400.0,
+    "contact_plan_file": "contact-plan.json",
+    "description": "Orbit-A científico para el contraste con Alessi.",
+    "notes": "ContactPlanDefinition auditado de Orbit-A. Los controles experimentales se heredan de la reproducción Alessi del ejecutable común."
+  },
+  "experiments": {
+    "e1": {
+      "event_count": 10000,
+      "event_interval_seconds": 2.048,
+      "sender_ack_timeout_seconds": 89760.0,
+      "batch_sizes": [
+        10,
+        25,
+        50
+      ],
+      "start_time_sim": 0.0,
+      "individual_syncunit_bytes": 4096,
+      "workload_id": "alessi-normal-tm",
+      "event_type": "research.alessi.normal_tm",
+      "flow": "alessi.normal_tm"
+    },
+    "e2": {
+      "generation_duration_seconds": 21600.0,
+      "offered_load_fractions": [
+        0.25,
+        0.5,
+        0.75,
+        0.9,
+        1.0,
+        1.2
+      ],
+      "sender_ack_timeout_seconds": 89760.0,
+      "start_time_sim": 0.0,
+      "individual_syncunit_bytes": 4096,
+      "batch_size_events": 25,
+      "capacity_interval_end_sim": 53175.14236450195,
+      "workload_id": "controlled-common-v1",
+      "event_type": "research.tfi.controlled_common",
+      "flow": "tfi.controlled_common"
+    },
+    "e3": {
+      "event_count": 10000,
+      "event_interval_seconds": 2.048,
+      "sender_ack_timeout_seconds": 8250.0,
+      "gap_request_timeout_seconds": 6694.0,
+      "loss_sequence_number": 5000,
+      "start_time_sim": 0.0,
+      "individual_syncunit_bytes": 4096,
+      "workload_id": "alessi-normal-tm",
+      "event_type": "research.alessi.normal_tm",
+      "flow": "alessi.normal_tm",
+      "receiver_ack_timeout_seconds": 600.0
+    }
+  }
+}

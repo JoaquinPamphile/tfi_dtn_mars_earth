@@ -1,0 +1,98 @@
+{
+  "index_path": "/out/publicacion/bank-index.json",
+  "document_integrity": "valid",
+  "snapshot_kind": "final",
+  "set_publication": "complete",
+  "execution": [
+    {
+      "experiment_id": "e1",
+      "execution_status": "returned",
+      "execution_error": null,
+      "campaign_status": "COMPLETED",
+      "publication_status": "published",
+      "publication_error": null,
+      "integrity_error": null,
+      "engine_statuses": [
+        "COMPLETED",
+        "COMPLETED",
+        "COMPLETED",
+        "COMPLETED"
+      ]
+    },
+    {
+      "experiment_id": "e2",
+      "execution_status": "returned",
+      "execution_error": null,
+      "campaign_status": "COMPLETED",
+      "publication_status": "published",
+      "publication_error": null,
+      "integrity_error": null,
+      "engine_statuses": [
+        "COMPLETED",
+        "COMPLETED",
+        "COMPLETED",
+        "COMPLETED",
+        "COMPLETED",
+        "COMPLETED",
+        "COMPLETED",
+        "COMPLETED",
+        "COMPLETED",
+        "COMPLETED",
+        "COMPLETED",
+        "COMPLETED"
+      ]
+    },
+    {
+      "experiment_id": "e3",
+      "execution_status": "returned",
+      "execution_error": null,
+      "campaign_status": "COMPLETED",
+      "publication_status": "published",
+      "publication_error": null,
+      "integrity_error": null,
+      "engine_statuses": [
+        "COMPLETED",
+        "COMPLETED",
+        "COMPLETED",
+        "COMPLETED"
+      ]
+    }
+  ],
+  "scientific_semantics": "not_checked",
+  "files": [
+    {
+      "relative_path": "e1.json",
+      "status": "valid",
+      "diagnostics": [],
+      "observed": {
+        "relative_path": "e1.json",
+        "size_bytes": 164420524,
+        "sha256": "6519b2a9aa4d88179600224392852e4ea4089c25cf9fa56827e31c18eccb6ef1"
+      }
+    },
+    {
+      "relative_path": "e2.json",
+      "status": "valid",
+      "diagnostics": [],
+      "observed": {
+        "relative_path": "e2.json",
+        "size_bytes": 37532160373,
+        "sha256": "5fea1315e50a20add221a32b23ffbc2a05cb0d12e7c7773e3219c1f97efd0eb8"
+      }
+    },
+    {
+      "relative_path": "e3.json",
+      "status": "valid",
+      "diagnostics": [],
+      "observed": {
+        "relative_path": "e3.json",
+        "size_bytes": 164427271,
+        "sha256": "fb14a71ef5c61d6a6848f4aab521d17a621b7c6cb5f61f52a6c2797689d5d986"
+      }
+    }
+  ],
+  "unregistered_artifacts": [],
+  "temporary_files": [],
+  "extra_files": [],
+  "diagnostics": []
+}

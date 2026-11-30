@@ -4,6 +4,8 @@ import math
 import struct
 from typing import Any
 
+from experiments.json_input import DuplicateJSONKeyError, reject_duplicate_keys
+
 
 class CpdSupportError(ValueError):
     """Bytes, JSON o magnitud no admisible para la cadena CPD."""
@@ -21,19 +23,12 @@ def loads_strict_json(text: str) -> Any:
         return json.loads(text, object_pairs_hook=reject_duplicate_keys)
     except json.JSONDecodeError as exc:
         raise CpdSupportError(f"JSON inválido: {exc.msg}") from exc
+    except DuplicateJSONKeyError as exc:
+        raise CpdSupportError(str(exc)) from exc
 
 
 def loads_strict_utf8_json(raw: bytes) -> Any:
     return loads_strict_json(decode_utf8(raw))
-
-
-def reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    result: dict[str, Any] = {}
-    for key, value in pairs:
-        if key in result:
-            raise CpdSupportError(f"clave JSON duplicada: {key}")
-        result[key] = value
-    return result
 
 
 def as_finite_float64(value: object) -> float:

@@ -1,37 +1,31 @@
-# DTN Mars–Earth Telemetry Synchronization
+# Banco experimental DTN Marte–Tierra
 
-Aplicación y banco experimental para estudiar registro y sincronización de telemetría DTN-native bajo conectividad intermitente Marte–Tierra.
+Banco DTN-native configurable, determinista y reproducible para evaluar cómo los ContactPlans condicionan la sincronización de telemetría Marte–Relé–Tierra desde la perspectiva de la aplicación.
 
-Estado actual: estructura inicial del proyecto.
+El modelo usa transporte emulado. BPv7, LTP, CGR e ION quedan fuera de su alcance. **SyncUnit ≠ Bundle** y **ApplicationAck ≠ BPv7 status report**.
 
-Las responsabilidades de cada módulo y la dirección de dependencias están en [docs/architecture.md](docs/architecture.md).
+```text
+ContactPlan + configuración → Scenario → E1 / E2 / E3
+    → SimulationStack / SimulationEngine → resultados
+    → manifiestos e índice → análisis y Explorer
+```
 
-## Áreas previstas
+## Inicio rápido
 
-### Core científico
+Desde la raíz del repositorio, con Docker iniciado, construí la imagen e inspeccioná el ejemplo E1.
 
-`backend/core` concentra la lógica científica: dominio, simulación, contactos, telemetría, store-and-forward, sincronización y métricas. Es un núcleo independiente de la API y de las interfaces.
+```powershell
+docker compose build simulator
+docker compose run --rm -T simulator inspect --config /app/configs/examples/alessi-e1-minimo.json
+```
 
-### Experimentos
+`inspect` resuelve el escenario y sus tres tratamientos sin iniciar la simulación. Para ejecutar y verificar una publicación, seguí el [manual de uso](docs/USO_BANCO.md).
 
-`backend/experiments` orquesta corridas y campañas sobre el core y produce resultados reproducibles.
+## Documentación
 
-### API
-
-`backend/api` expone HTTP sobre el core, los experimentos y la lectura de la evidencia oficial. No contiene algoritmos científicos.
-
-### Laboratorio
-
-`frontend/lab` es la aplicación de investigación: ejecutar corridas, inspeccionar escenarios, contactos y telemetría, y analizar el backlog.
-
-### Vista académica TFI
-
-`frontend/tfi` es la presentación académica: panorama, metodología, resultados y reproducibilidad, a partir de evidencia oficial congelada.
-
-### Evidencia
-
-`evidence/` guarda la evidencia científica oficial congelada. Las ejecuciones de desarrollo no escriben en esta carpeta.
-
-### Workspace
-
-`workspace/` guarda salidas temporales de corridas, campañas y pruebas. No es evidencia oficial.
+- [Uso del banco](docs/USO_BANCO.md) · Configuración, ejecución, resultados y verificación.
+- [Arquitectura](docs/ARQUITECTURA.md) · Escenario, motor y modelo de aplicación.
+- [Evidencia y reproducibilidad](docs/EVIDENCIA_Y_REPRODUCIBILIDAD.md) · Identidades, controles, resultados y preparación de Explorer.
+- [Importación CPD](docs/CPD.md) · Preparar otro ContactPlan a partir de un plan nativo.
+- [Índice científico](evidence/README.md) · Alessi RC1 y ORBIT-A final, con 20 tratamientos cada uno.
+- [Explorer](explorer/README.md) · Visualización del paquete compacto de ambos escenarios.

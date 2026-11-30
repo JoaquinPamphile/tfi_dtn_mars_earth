@@ -1,0 +1,49 @@
+{
+  "status": "PASS",
+  "families": [
+    {
+      "family": "e1",
+      "status": "PASS",
+      "treatments": 4,
+      "comparison": "PASS",
+      "event_verification": "PASS",
+      "scientific_differences": [],
+      "identity_differences": []
+    },
+    {
+      "family": "e2",
+      "status": "PASS",
+      "treatments": 12,
+      "comparison": "PASS",
+      "event_verification": "PASS",
+      "scientific_differences": [],
+      "identity_differences": []
+    },
+    {
+      "family": "e3",
+      "status": "PASS",
+      "treatments": 4,
+      "comparison": "PASS",
+      "event_verification": "PASS",
+      "scientific_differences": [],
+      "identity_differences": []
+    },
+    {
+      "family": "e3_sensitivity",
+      "status": "PASS",
+      "treatments": 6,
+      "comparison": "PASS",
+      "event_verification": "PASS",
+      "scientific_differences": [],
+      "identity_differences": []
+    }
+  ],
+  "historical_v2": [
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS"
+  ],
+  "source_inventory_sha256": "2c76457b97483643f45f942490eb93c2f4a3e8cbeb4dde2d927a3e799e393fb3",
+  "seconds": 156.62480631399967
+}
