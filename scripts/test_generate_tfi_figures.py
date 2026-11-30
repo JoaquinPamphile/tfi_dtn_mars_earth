@@ -111,34 +111,58 @@ def test_exported_figures_from_minimal_canonical_evidence(tmp_path, monkeypatch)
     assert manifest["evidence"]["Alessi"]["release"] == "v1.0.0-rc1"
     assert manifest["evidence"]["ORBIT-A"]["scenario_id"] == "orbit-a-scientific"
     expected = {
-        "fig_6_2_e1_generation_contacts": ("e1", ["6.1", "A.1"], 2),
+        "fig_6_2_e1_generation_contacts": ("e1", ["6.1"], 2),
         "fig_6_1_e2_persistence_confirmation": ("e2", ["6.2"], 24),
         "fig_e3_recovery_timeline": ("e3", ["6.3"], 4),
+        "figura_A1_contactplans_alessi_orbit_a": (None, ["A.1"], 48),
     }
     assert {product["name"] for product in manifest["products"]} == set(expected)
     for product in manifest["products"]:
         family, labels, count = expected[product["name"]]
         assert product["figure_labels"] == labels
         alessi, orbit_a = product["campaigns"]
-        assert alessi["campaign_identity"] == figures.RC1_CAMPAIGNS[family]
-        assert orbit_a["campaign_identity"] == figures.ORBIT_CAMPAIGNS[family]
+        if family is None:
+            assert alessi["horizon_seconds"] == orbit_a["horizon_seconds"] == 86400
+            assert alessi["official_package"]["path"].endswith(f"{figures.RC1_CAMPAIGNS['e1']}.json")
+            assert orbit_a["contact_plan_id"] == figures.ORBIT_PLAN
+        else:
+            assert alessi["campaign_identity"] == figures.RC1_CAMPAIGNS[family]
+            assert orbit_a["campaign_identity"] == figures.ORBIT_CAMPAIGNS[family]
         assert {Path(record["path"]).suffix for record in product["files"]} == {".csv", ".svg", ".png"}
         for record in product["files"]:
             path = output / record["path"]
             assert sha256(path.read_bytes()).hexdigest() == record["sha256"]
             if path.suffix == ".png":
                 with Image.open(path) as image:
-                    assert image.width == 1890
+                    assert image.width == (2048 if family is None else 1890)
                     assert image.info["dpi"] == pytest.approx((300, 300), abs=0.01)
                     image.verify()
             elif path.suffix == ".svg":
                 assert ElementTree.parse(path).getroot().tag == "{http://www.w3.org/2000/svg}svg"
             else:
-                reference = repo / "workspace/report_figures" / record["path"]
-                assert path.read_bytes() == reference.read_bytes()
                 with path.open(encoding="utf-8", newline="") as stream:
                     rows = list(csv.DictReader(stream))
                 assert len(rows) == count
-                if product["name"] == "fig_e3_recovery_timeline":
+                if family is None:
+                    official = json.loads(Path(alessi["official_package"]["path"]).read_bytes())
+                    specification = official["campaign_manifest"]["runs"][0]["manifest"]["specification"]
+                    plan = json.loads((orbit.parent / "inputs/orbit-a/contact-plan.json").read_bytes())
+                    for scenario, contacts, expected_counts in (
+                        ("Alessi", specification["scenario"]["contacts"], (4, 12, 12, 4)),
+                        ("ORBIT-A", plan["contacts"], (3, 5, 5, 3)),
+                    ):
+                        observed = [row for row in rows if row["scenario"] == scenario]
+                        assert len(observed) == len(contacts) == sum(expected_counts)
+                        assert {row["contact_id"]: {k: v for k, v in row.items() if k != "scenario"}
+                                for row in observed} == {
+                            contact["contact_id"]: {k: str(v) for k, v in contact.items()} for contact in contacts
+                        }
+                        links = (("MARS", "RELAY"), ("RELAY", "EARTH"), ("EARTH", "RELAY"), ("RELAY", "MARS"))
+                        assert tuple(sum((r["source"], r["destination"]) == link for r in observed)
+                                     for link in links) == expected_counts
+                else:
+                    reference = repo / "workspace/report_figures" / record["path"]
+                    assert path.read_bytes() == reference.read_bytes()
+                if family == "e3":
                     assert rows[2]["earth_recovered_at_sim"] == ""
                     assert rows[2]["origin_confirmed_at_sim"] == rows[3]["origin_confirmed_at_sim"] == ""

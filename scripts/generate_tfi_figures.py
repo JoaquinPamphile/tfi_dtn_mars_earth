@@ -38,6 +38,13 @@ RC1_CAMPAIGNS = {
 }
 ORBIT_SCENARIO = "orbit-a-scientific"
 ORBIT_PLAN = "cpd-orbit-a-fcp-rx-e847f046"
+CONTACT_HORIZON = 86400
+CONTACT_LINKS = (
+    ("MARS", "RELAY", "Marte→Relé", "///"),
+    ("RELAY", "EARTH", "Relé→Tierra", ""),
+    ("EARTH", "RELAY", "Tierra→Relé", "\\" * 3),
+    ("RELAY", "MARS", "Relé→Marte", "xxx"),
+)
 ORBIT_CAMPAIGNS = {
     "e1": "4e8a1c74-a5f3-5bcf-829c-7f702bf53fbd",
     "e2": "c2ebf4fd-4ca8-521b-9116-3eb77d472aeb",
@@ -121,18 +128,23 @@ class AlessiRC1:
     def provenance(self):
         return {"release": "v1.0.0-rc1", "source_revision": RC1, "scenario_id": RC1_SCENARIO}
 
+    def official_package(self, name):
+        identity = RC1_CAMPAIGNS[name]
+        package_path = self.directory / f"official/{name}/{identity}.json"
+        package, digest = read_json(package_path)
+        check((package["role"], package["family"], package["campaign_identity"]),
+              ("official", name, identity), package_path)
+        check(package["reproducibility"]["source_revision"], RC1, package_path)
+        return package, {"path": str(package_path), "sha256": digest}
+
     def family(self, name):
         identity = RC1_CAMPAIGNS[name]
-        relative = f"official/{name}/{identity}.json"
-        package_path = self.directory / relative
         manifest_path = self.directory / "manifests" / f"{identity}.json"
-        package, package_hash = read_json(package_path)
+        package, package_source = self.official_package(name)
         order, order_hash = read_json(manifest_path)
-        for document in (package, order):
-            check((document["role"], document["family"], document["campaign_identity"]),
-                  ("official", name, identity), name)
-            check(document["reproducibility"]["source_revision"], RC1, name)
-        check(order["evidence_file"], relative, name)
+        check((order["role"], order["family"], order["campaign_identity"]), ("official", name, identity), name)
+        check(order["reproducibility"]["source_revision"], RC1, name)
+        check(order["evidence_file"], f"official/{name}/{identity}.json", name)
         manifest = package["campaign_manifest"]
         check(package["campaign_id"], manifest["campaign_id"], name)
         check(order["campaign_id"], manifest["campaign_id"], name)
@@ -150,13 +162,23 @@ class AlessiRC1:
             ).serialized_capacity_bytes
         return {"runs": runs, "capacity_bytes": capacity, "source": {
             "scenario": "Alessi", "family": name, "campaign_id": manifest["campaign_id"],
-            "campaign_identity": identity, "official_package": {"path": str(package_path), "sha256": package_hash},
+            "campaign_identity": identity, "official_package": package_source,
             "official_manifest": {"path": str(manifest_path), "sha256": order_hash},
         }}
 
     def first_contact(self, run):
         scenario = Scenario.model_validate(run["description"]["specification"]["scenario"])
         return first_forward_contact(scenario.contacts), {"field": "manifest.specification.scenario.contacts"}
+
+    def executed_contacts(self):
+        package, source = self.official_package("e1")
+        run = package["campaign_manifest"]["runs"][0]
+        check(run["label"], "individual", source["path"])
+        scenario = Scenario.model_validate(run["manifest"]["specification"]["scenario"])
+        check(scenario.scenario_id, RC1_SCENARIO, source["path"])
+        check(scenario.horizon_seconds, CONTACT_HORIZON, source["path"])
+        return scenario.contacts, {"official_package": source,
+                                   "field": "campaign_manifest.runs[0].manifest.specification.scenario.contacts"}
 
 
 @dataclass
@@ -197,17 +219,22 @@ class OrbitA:
                            "campaign_identity": manifest["campaign_identity"], "indexed_publication": entry["artifact"],
                            "scientific_projection": {"path": str(path), "sha256": digest}}}
 
-    def first_contact(self, run):
+    def executed_contacts(self):
         path = self.directory.parent / "inputs/orbit-a/contact-plan.json"
         source = {}
         plan = read_contact_plan(path, source=source)
         check(plan.contact_plan_id, ORBIT_PLAN, path)
         check(source["sha256"], self.index["contact_plan"]["sha256"], path)
+        check(self.index["configuration"]["scenario"]["horizon_seconds"], CONTACT_HORIZON, path)
+        return plan.contacts, source | {"contact_plan_id": plan.contact_plan_id}
+
+    def first_contact(self, run):
+        contacts, source = self.executed_contacts()
         scenario = Scenario.model_validate(run["description"]["specification"]["scenario"])
-        require({contact.contact_id: contact for contact in plan.contacts}
+        require({contact.contact_id: contact for contact in contacts}
                 == {contact.contact_id: contact for contact in scenario.contacts},
-                f"{path}: los contactos difieren de la especificación publicada")
-        return first_forward_contact(plan.contacts), source
+                "ORBIT-A: los contactos difieren de la especificación publicada")
+        return first_forward_contact(contacts), source
 
 
 def first_forward_contact(contacts):
@@ -386,6 +413,47 @@ def e3_timeline(_, data):
     return rows, [sources(data[scenario], ("B", "D")) for scenario in SCENARIOS]
 
 
+def contact_windows(campaigns, _):
+    rows, provenance = [], []
+    links = {(origin, destination) for origin, destination, _, _ in CONTACT_LINKS}
+    for scenario in SCENARIOS:
+        contacts, source = campaigns[scenario].executed_contacts()
+        for contact in sorted(contacts, key=lambda item: (item.start_time_sim, item.contact_id)):
+            require((contact.source, contact.destination) in links,
+                    f"{scenario} · {contact.contact_id}: enlace fuera de la topología del anexo")
+            require(0 <= contact.start_time_sim < contact.end_time_sim <= CONTACT_HORIZON,
+                    f"{scenario} · {contact.contact_id}: ventana fuera del horizonte nominal")
+            rows.append({"scenario": scenario, **contact.model_dump(mode="json")})
+        provenance.append({"scenario": scenario, "horizon_seconds": CONTACT_HORIZON, **source})
+    return rows, provenance
+
+
+def plot_contact_windows(rows):
+    # A.1 es un cronograma: tasa y retardo se conservan en el CSV, fuera de la escala visual.
+    with matplotlib.rc_context({"axes.edgecolor": "black", "axes.spines.top": True, "axes.spines.right": True,
+                                "axes.linewidth": 0.5, "grid.linewidth": 0.5, "hatch.linewidth": 0.65}):
+        fig, ax = plt.subplots(figsize=(2048 / DPI, 1093 / DPI))
+        fig.subplots_adjust(left=0.149, right=0.992, bottom=0.088, top=0.948)
+        labels = []
+        for scenario in SCENARIOS:
+            if labels:
+                labels.append("")
+            for origin, destination, label, hatch in CONTACT_LINKS:
+                ranges = [(row["start_time_sim"], row["end_time_sim"] - row["start_time_sim"])
+                          for row in rows if (row["scenario"], row["source"], row["destination"])
+                          == (scenario, origin, destination)]
+                ax.broken_barh(ranges, (8 - len(labels) - 0.27, 0.54), facecolors="#1f77b4",
+                               edgecolors="black", linewidth=0, hatch=hatch)
+                labels.append(f"{scenario} · {label}")
+        ax.set(xlim=(0, CONTACT_HORIZON), ylim=(-0.7, 8.7), xticks=range(0, CONTACT_HORIZON, 10000),
+               yticks=range(8, -1, -1), yticklabels=labels)
+        ax.set_title("Distribución temporal de los contactos dirigidos: Alessi y ORBIT-A", fontsize=7)
+        ax.set_xlabel("Tiempo de simulación [s]", fontsize=6)
+        ax.tick_params(axis="both", labelsize=6, length=2, width=0.5)
+        ax.grid(axis="x", alpha=0.6)
+    return fig
+
+
 def integer_es(value, _=None):
     return f"{value:,.0f}".replace(",", ".")
 
@@ -477,7 +545,7 @@ def plot_timeline(rows):
 class Product:
     name: str
     purpose: str
-    family: str
+    family: str | None
     scenarios: tuple
     extract: object
     plot: object
@@ -489,11 +557,13 @@ PRODUCTS = (
     Product("fig_6_2_e1_generation_contacts", "Generación y primera oportunidad Marte → relé",
             "e1", SCENARIOS, e1_schedule, plot_schedule,
             ("generation_start_s", "generation_last_s", "contact_open_s", "contact_close_s",
-             "events_before", "events_during", "events_after"), ("6.1", "A.1")),
+             "events_before", "events_during", "events_after"), ("6.1",)),
     Product("fig_6_1_e2_persistence_confirmation", "Persistencia y confirmación a igual presión relativa",
             "e2", SCENARIOS, e2_delivery, plot_e2, ("offered_load_percent", "p_over_g", "c_over_g"), ("6.2",)),
     Product("fig_e3_recovery_timeline", "Cronología de recuperación con hitos absolutos",
             "e3", SCENARIOS, e3_timeline, plot_timeline, tuple(MILESTONES), ("6.3",)),
+    Product("figura_A1_contactplans_alessi_orbit_a", "Disponibilidad temporal de los enlaces dirigidos",
+            None, SCENARIOS, contact_windows, plot_contact_windows, ("start_time_sim", "end_time_sim"), ("A.1",)),
 )
 
 
@@ -536,6 +606,8 @@ def generate(campaigns, output):
         try:
             data = {}
             for scenario in product.scenarios:
+                if product.family is None:
+                    break
                 key = scenario, product.family
                 if key not in cache:
                     try:
